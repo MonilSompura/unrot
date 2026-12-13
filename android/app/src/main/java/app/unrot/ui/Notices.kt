@@ -25,12 +25,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.unrot.BuildConfig
 import app.unrot.block.OffTime
 import app.unrot.block.SettingChanges
 import app.unrot.block.SettingChanges.Limit
 import app.unrot.block.SettingChanges.Pending
 import app.unrot.data.LimitChanges
 import app.unrot.data.OffToday
+import app.unrot.data.TrustedTime
 
 /** Under a limit row while a loosening waits: "Changes to 45 tomorrow" and a small "Cancel". */
 @Composable
@@ -59,12 +62,22 @@ fun PendingNote(pending: Map<String, Pending>, limit: Limit) {
 /** Shown in the setup period, so the rule doesn't come as a surprise later. */
 @Composable
 fun SetupPeriodNote() {
+    val firstLaunch by LimitChanges.firstLaunch.collectAsStateWithLifecycle()
+    if (!SettingChanges.inSetup(firstLaunch, TrustedTime.now())) return
     Text(
         "For your first 24 hours, changes apply right away. After that, loosening a limit waits until the next day.",
         style = MaterialTheme.typography.bodySmall,
         color = Unrot.colors.inkSecondary,
         modifier = Modifier.padding(bottom = 8.dp),
     )
+}
+
+/** Debug builds, during the setup period: a way to try the next-day rule without waiting a day. */
+@Composable
+fun EndSetupPeriodButton() {
+    val firstLaunch by LimitChanges.firstLaunch.collectAsStateWithLifecycle()
+    if (!BuildConfig.DEBUG || !SettingChanges.inSetup(firstLaunch, TrustedTime.now())) return
+    Pill("End setup period", { LimitChanges.endSetupPeriod() }, primary = false)
 }
 
 /** "Unrot was off for 2 h 10 min today (turned off in Settings)". */

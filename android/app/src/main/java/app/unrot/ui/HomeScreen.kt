@@ -217,7 +217,7 @@ private fun LimitsSection(settings: AppSettings, today: Today, breaks: BreakStat
     // Loosening waits until tomorrow, tightening applies now (LimitChanges); rows show today's value.
     val pending by LimitChanges.pending.collectAsStateWithLifecycle()
     SectionLabel("Limits")
-    if (LimitChanges.inSetup()) SetupPeriodNote()
+    SetupPeriodNote()
     StepperRow(
         title = "Reels a day",
         subtitle = "Instagram Reels and YouTube Shorts together.",
@@ -337,6 +337,7 @@ private fun DeveloperSection(context: Context, settings: AppSettings, debug: Deb
                     Pill("Reset today", { Store.resetToday() }, Modifier.weight(1f), primary = false)
                 }
             }
+            EndSetupPeriodButton()
         }
     }
 }

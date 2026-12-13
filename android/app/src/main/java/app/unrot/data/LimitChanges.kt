@@ -3,6 +3,7 @@ package app.unrot.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import app.unrot.BuildConfig
 import app.unrot.block.SettingChanges
 import app.unrot.block.SettingChanges.Limit
 import app.unrot.block.SettingChanges.Outcome
@@ -24,8 +25,11 @@ object LimitChanges {
     private const val PENDING_PREFIX = "pending|"
 
     private var prefs: SharedPreferences? = null
-    @Volatile private var firstLaunchMs = 0L
+    private val _firstLaunch = MutableStateFlow(0L)
     private val _pending = MutableStateFlow<Map<String, Pending>>(emptyMap())
+
+    /** When the app was first launched (trusted time): the setup period runs 24 hours from here. */
+    val firstLaunch: StateFlow<Long> = _firstLaunch.asStateFlow()
 
     /** Changes waiting for tomorrow, by [Limit.key]. */
     val pending: StateFlow<Map<String, Pending>> = _pending.asStateFlow()
@@ -35,7 +39,7 @@ object LimitChanges {
             if (prefs != null) return
             val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             prefs = p
-            firstLaunchMs = if (p.contains(FIRST_LAUNCH)) {
+            _firstLaunch.value = if (p.contains(FIRST_LAUNCH)) {
                 p.getLong(FIRST_LAUNCH, 0L)
             } else {
                 TrustedTime.now().also { p.edit { putLong(FIRST_LAUNCH, it) } }
@@ -48,7 +52,17 @@ object LimitChanges {
     }
 
     /** The first 24 hours after first launch, when every change applies at once. */
-    fun inSetup(): Boolean = SettingChanges.inSetup(firstLaunchMs, TrustedTime.now())
+    fun inSetup(): Boolean = SettingChanges.inSetup(_firstLaunch.value, TrustedTime.now())
+
+    /** Debug builds only: ends the setup period now, to try the next-day rule without waiting a day. */
+    fun endSetupPeriod() {
+        if (!BuildConfig.DEBUG) return
+        synchronized(Store) {
+            val ended = TrustedTime.now() - SettingChanges.SETUP_MS
+            prefs?.edit { putLong(FIRST_LAUNCH, ended) }
+            _firstLaunch.value = ended
+        }
+    }
 
     /** Moves a stepper by [delta] from where it's heading: tomorrow's value if one is waiting. */
     fun step(limit: Limit, delta: Int) {
