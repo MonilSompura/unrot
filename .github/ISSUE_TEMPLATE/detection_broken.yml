@@ -1,0 +1,39 @@
+name: Detection broke
+description: Reels, Shorts or tabs aren't counted or blocked (often after an Instagram or YouTube update)
+labels: [detection]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Instagram and YouTube change their screens often. A **text-free** screen dump helps fix it fast.
+        Never attach a raw dump: it contains usernames and captions. Anonymize it first:
+        `python3 -I tools/anonymize_dumps.py OUT_DIR your-dump.json` (see docs/calibration.md).
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which app?
+      options: [Instagram, Instagram Lite, YouTube, Other]
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: App version
+      placeholder: Settings → Apps → Instagram → App info (bottom of the page)
+    validations:
+      required: true
+  - type: checkboxes
+    id: symptoms
+    attributes:
+      label: What's wrong?
+      options:
+        - label: Reels or Shorts aren't counted
+        - label: Counted twice, or counted without swiping
+        - label: The block doesn't appear
+        - label: The Home or Explore timer doesn't run
+  - type: textarea
+    id: debug
+    attributes:
+      label: "Developer → Show details"
+      description: Copy the "Feed view id", "Events" and log lines from Unrot's Developer section.
+      render: text

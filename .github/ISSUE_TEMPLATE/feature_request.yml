@@ -1,0 +1,19 @@
+name: Idea or feature request
+description: Suggest something that would help people scroll less
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence (optional)
+      description: A study, another app that does it, or your own experience.

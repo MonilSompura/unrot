@@ -1,115 +1,113 @@
-# Unrot (test build)
+<div align="center">
 
-Counts the Instagram Reels and YouTube Shorts you scroll, shows it as a "brain" score, and blocks
-Reels and Shorts when your daily reel budget is used up. Android only. Free: no accounts, no
-servers, no internet permission. Everything stays on the phone.
+# 🧠 Unrot
 
-## What works now
-- Live reel counter (Accessibility service) for Instagram Reels and YouTube Shorts
-- Brain score (100% each morning, -0.5% per reel) and today's counts per app
-- Daily reel budget (5–200), block screen with "Go back"
-- Separate limits, each blocking only its own surface: a reel count for Reels/Shorts, and daily
-  timers for Instagram Home (default 15 min) and Explore (default 10 min; 0 = off). The timer
-  runs only while that tab is on screen and the screen is on. The block stops above the tab bar,
-  so the other tabs (Messages, Profile, an unused Reels/Home/Explore) still work.
-- A drag that snaps back to the same reel doesn't count (only a reel at rest is counted)
-- Emergency break: 1 per week, 5 minutes, after a 10-second wait
-- Beast Mode: no breaks, and settings lock once the budget is used
-- Floating counter over Instagram/YouTube: shows the reel count, or a ⏱ icon on Home/Explore.
-  Tap to expand into all of today's limits with live timers (collapses after 6 s), drag it
-  anywhere (the spot is remembered), hold to save a screen dump for calibration
+**Scroll less. See it happen.**
 
-Not built yet: friends and battles (Supabase free tier, next step), iOS.
+Unrot counts the Instagram Reels and YouTube Shorts you watch and times Instagram Home and
+Explore. When a limit runs out it blocks only that part of the app, so Messages still work.
 
-## Tested so far (2026-12-13)
-On the Android 17 emulator with YouTube 21.18.164:
-- Shorts counting: app counted 7, screen dumps show 7 distinct Shorts (10 swipes, 4 didn't
-  advance). No count while a Short just plays.
-- Block screen shows over Shorts with no "display over other apps" permission; no counting
-  while blocked. "Go back" returns to YouTube Home, and the rest of YouTube stays usable.
-- Home while blocked: block and bubble disappear (nothing stuck on the launcher).
-- Emergency break: 10 s wait, then 5 min unblocked, counting resumes.
-- Setup through Android's own Accessibility screens works.
+[![Android CI](https://github.com/MonilSompura/unrot/actions/workflows/android.yml/badge.svg)](https://github.com/MonilSompura/unrot/actions/workflows/android.yml)
+![Android 8+](https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4)
+![No internet permission](https://img.shields.io/badge/internet%20permission-none-success)
+![Status: test build](https://img.shields.io/badge/status-test%20build-orange)
 
-- Partial drags (both directions, and holding mid-drag for 2 s) don't count; full swipes do.
-  Each step matched the Shorts actually shown.
+<img src="docs/screenshots/home-light.png" width="200" alt="Home screen, light" />
+<img src="docs/screenshots/home-dark.png" width="200" alt="Home screen, dark" />
+<img src="docs/screenshots/limits.png" width="200" alt="Today and limits" />
+<img src="docs/screenshots/setup.png" width="200" alt="Turning on counting" />
 
-On a real Samsung phone (Android 17, Instagram 458.0.0.58.163):
-- Counting and the Reels block worked in real use.
-- Instagram's tab IDs (`feed_tab`, `search_tab`, `clips_tab`) and "selected" state confirmed;
-  unit tests use those screens with all text removed.
-- **Force-stopping the app turns its accessibility service off** (Android 17, seen on the phone
-  and the emulator). Android Studio's Run force-stops the app, so after each Run turn it back on
-  in Settings → Accessibility → Installed apps. Installing with `adb install -r` keeps it on.
+</div>
 
-Timers (emulator, using a temporary test config that timed YouTube's Home tab at 1 minute):
-+25 s for 25 s on Home, +1 s for 20 s on Shorts, stopped at the limit; the block covered only
-Home and ended exactly at the tab bar (y=2211); Shorts stayed usable; Home blocked again on return.
+## Why
 
-Not tested yet: Instagram Home/Explore timers on the phone, partial drags on
-Instagram Reels, battery use, the end of a break re-blocking (unit tested only), APKs shared as
-files ("restricted settings").
+Short-form video is built to never end. Studies find that limits people can't instantly undo
+cut use by about 16%, and a short pause with a one-tap "Close" stops about a third of app opens
+([research notes](docs/research.md)). Unrot brings those ideas to the feeds that matter most and
+leaves the rest of the app alone.
 
-Known gaps:
-- YouTube may move a blocked Short into picture-in-picture when you press Home; that one Short
-  keeps playing in the small window (you can't swipe to more there).
-- Counting compares the texts of the Short on screen; very fast flicking (under ~1 s per reel)
-  can undercount.
+## Features
 
-## Run it
+| | |
+|---|---|
+| 🎞️ **Reel counter** | Counts each reel or Short you actually land on. Drags that snap back and reels that just keep playing don't count. |
+| ⏱️ **Timers for Home and Explore** | Separate daily minutes for Instagram Home and Explore. The timer runs only while that tab is on screen and the screen is on. |
+| 🚫 **Blocks only what ran out** | Each limit blocks only its own surface. The block stops above Instagram's tab bar, so Messages and Profile stay one tap away. |
+| 🫧 **Floating counter** | Shows your reel count, or a ⏱ icon on Home and Explore. Tap it to see all of today's limits, and drag it anywhere. |
+| 🧠 **Brain score** | Starts at 100% each morning and drops a little with every reel. |
+| 🆘 **Emergency break** | 5 minutes, once a week, after a 10-second wait. |
+| 😈 **Beast Mode** | No breaks, and no changes once a limit is used. |
+| 🔒 **Private by design** | No account, no servers, **no internet permission**. Only counts are kept, on the phone. It never reads messages or what's in videos. |
 
-### Open in Android Studio
-1. **File → Open** → select `~/unrot/android` (the `android` folder, not `unrot`).
-2. Wait for Gradle sync to finish (first time downloads libraries).
+## How it works
 
-### On your phone (best)
-1. Phone: **Settings → About phone → tap "Build number" 7 times** → Developer options are on.
-2. **Settings → Developer options → USB debugging** on.
-3. Connect the USB cable, tap **Allow** on the phone.
-4. In Android Studio pick your phone in the device list at the top, press **Run ▶**.
+An Android `AccessibilityService` that listens **only** to Instagram and YouTube:
 
-### Or on the emulator
-**Device Manager → + → Pixel → a "Google Play" system image** → start it, sign in to the Play
-Store, install Instagram and YouTube. Then **Run ▶**.
+1. It finds the full-screen reels list by its view ID (`parser_ids.json`).
+2. It reads the texts of the reel on screen (channel, title, like count). It ignores labels that
+   appear on every reel, like "Share" and "Remix", which it learns per app.
+3. It counts a new reel when those texts change **and** the list is at rest. A drag that snaps
+   back never counts.
+4. It reads which bottom tab is selected (`feed_tab`, `search_tab`, `clips_tab`) to time Home and
+   Explore.
+5. It draws the block screen and the bubble as accessibility overlays, so it doesn't need the
+   "display over other apps" permission.
 
-### Turn on counting
-1. In Unrot tap **I agree, open Accessibility settings** → *Downloaded apps* →
-   **Unrot reel counter** → on.
-2. If the switch is greyed out ("Restricted setting"): **Settings → Apps → Unrot → ⋮ →
-   Allow restricted settings**, then try again.
-3. Set Unrot's battery use to **Unrestricted** (button in the app) so the phone doesn't stop it.
+Details: [`detect/`](android/app/src/main/java/app/unrot/detect) ·
+[test log](docs/testing.md) · [calibration](docs/calibration.md)
 
-## Calibrate (week 1 goal: at least 95% accurate)
-Instagram and YouTube view IDs are not public and change. In `app/src/main/assets/parser_ids.json`
-the YouTube IDs are confirmed; the Instagram ones are **unverified guesses**.
+## Build and run
 
-1. Open Instagram Reels. The 🧠 bubble should appear top right.
-2. Swipe 20 reels, counting by hand. Compare with the bubble.
-3. If it stays at 0 or is off: hold the bubble while a reel plays (saves a screen dump), then in
-   Unrot open **Calibration and debug → Show details**. Check "Feed view id" and the log. Use
-   **Share** on the dump to send it to your computer.
-4. Put the real feed ID into `parser_ids.json`. Dumps contain on-screen text (usernames,
-   captions), so keep them private; to use them as test fixtures, anonymize them first:
-   `python3 -I tools/anonymize_dumps.py OUT_DIR dump1.json dump2.json ...`
-   (see `ReplayTest` for the YouTube session recorded this way).
+Requires Android Studio (or JDK 17+) and the Android SDK; the project uses compileSdk 37.2.
 
-Live logs: `adb logcat -s UnrotDetector UnrotOverlay`
-
-## Command line
 ```bash
-cd ~/unrot/android
-./gradlew testDebugUnitTest assembleDebug          # tests + APK
+git clone https://github.com/MonilSompura/unrot.git
+cd unrot/android
+./gradlew testDebugUnitTest assembleDebug        # 55 unit tests + debug APK
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
-Needs JDK 17+ (Android Studio's bundled JDK works). Versions: AGP 9.5.3, Gradle 9.7.1,
-Kotlin 2.4.21, compileSdk 37.2, minSdk 26 (Android 8).
 
-## Layout
+Or open the `android/` folder in Android Studio and press **Run ▶**.
+
+**Then on the phone:** Unrot → **Turn on** → *Installed apps* → **Unrot reel counter** → On →
+Allow. Then set Unrot's battery use to **Unrestricted**.
+
+- **Switch greyed out?** App info → ⋮ → *Allow restricted settings*.
+- **Android 17:** force-stopping the app (including Android Studio's Run) switches its
+  accessibility service off. Turn it back on afterwards; `adb install -r` keeps it on.
+
+## Project layout
+
 ```
 android/app/src/main/java/app/unrot/
-  detect/  ReelDetectorService (accessibility), FeedParser, ReelCounter, Snapshot, SnapJson
-  block/   Budget rules, Overlays (bubble + block screen)
-  data/    Store (SharedPreferences, on-device only)
-  score/   BrainScore
-  ui/      MainActivity, HomeScreen (Compose)
+  detect/   ReelDetectorService, FeedParser (feed, motion, tabs), ReelCounter, Snapshot
+  block/    Budget rules, Overlays (bubble + block screen), BubbleText
+  data/     Store: settings and today's counts (SharedPreferences, on-device only)
+  score/    BrainScore
+  ui/       Compose screens and theme
+android/app/src/test/   unit tests + replays of real screens (all text anonymized)
+tools/                  scripts that turn screen dumps into text-free test fixtures
+docs/                   research, test log, calibration, screenshots
 ```
+
+## Roadmap
+
+Next up, from the [research notes](docs/research.md#4-the-plan-easiest-to-see-the-effect-first):
+- Close self-bypasses: changes that loosen a limit apply tomorrow, and changing the clock is
+  detected.
+- A pause before Reels, with a one-tap **Close**.
+- A home-screen widget and a daily summary.
+- Stopping cues inside the feed, and a cooldown after a block.
+- Cover Instagram Lite, Facebook Reels and TikTok.
+- Friends and squads.
+
+## Contributing
+
+Issues and ideas are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). If Instagram or YouTube
+changes and counting breaks, use the **Detection broke** issue template.
+
+## License
+
+Not licensed yet: this is a test build and all rights are reserved for now.
