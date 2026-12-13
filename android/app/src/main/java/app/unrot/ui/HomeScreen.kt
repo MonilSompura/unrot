@@ -39,14 +39,20 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.unrot.BuildConfig
 import app.unrot.block.BubbleText
 import app.unrot.block.Budget
+import app.unrot.block.OffTime
+import app.unrot.block.SettingChanges.Limit
 import app.unrot.block.TimedUsage
 import app.unrot.data.AppSettings
 import app.unrot.data.BreakState
 import app.unrot.data.DebugInfo
+import app.unrot.data.LimitChanges
+import app.unrot.data.Protection
 import app.unrot.data.Store
 import app.unrot.data.Today
+import app.unrot.data.TrustedTime
 import app.unrot.detect.AppRule
 import app.unrot.detect.ParserConfig
 import app.unrot.detect.TimedTab
@@ -64,6 +70,7 @@ fun HomeScreen() {
     val today by Store.today.collectAsStateWithLifecycle()
     val breaks by Store.breaks.collectAsStateWithLifecycle()
     val debug by Store.debug.collectAsStateWithLifecycle()
+    val off by Protection.today.collectAsStateWithLifecycle()
     val rules = remember { loadRules(context) }
     val labels = remember(rules) { rules.associate { it.pkg to it.label } }
     val timedTabs = remember(rules) { rules.flatMap { it.timedTabs } }
@@ -74,6 +81,7 @@ fun HomeScreen() {
     LifecycleResumeEffect(Unit) {
         detectorEnabled = SystemActions.isDetectorEnabled(context)
         Store.refreshToday()
+        Protection.refresh()
         dumps = SystemActions.listDumps(context)
         onPauseOrDispose { }
     }
@@ -93,6 +101,9 @@ fun HomeScreen() {
             if (!detectorEnabled) {
                 Spacer(Modifier.height(28.dp))
                 CountingOffBanner(onTurnOn = { showSetup = true })
+            } else if (off.seconds > OffTime.BANNER_MIN_SECONDS) {
+                Spacer(Modifier.height(28.dp))
+                OffTimeBanner(off)
             }
             TodaySection(today, labels, settings, timedTabs)
             LimitsSection(settings, today, breaks, timedTabs)
@@ -203,27 +214,33 @@ private fun LimitsSection(settings: AppSettings, today: Today, breaks: BreakStat
     val reelsOver = Budget.isOver(today.total, settings.budget)
     val anyOver = reelsOver || timedTabs.any { Budget.timeOver(today.secondsOn(it.surface), settings.limitMinutes(it)) }
     val globalLocked = beast && anyOver
+    // Loosening waits until tomorrow, tightening applies now (LimitChanges); rows show today's value.
+    val pending by LimitChanges.pending.collectAsStateWithLifecycle()
     SectionLabel("Limits")
+    if (LimitChanges.inSetup()) SetupPeriodNote()
     StepperRow(
         title = "Reels a day",
         subtitle = "Instagram Reels and YouTube Shorts together.",
         value = settings.budget.toString(),
-        onMinus = { Store.updateSettings { it.copy(budget = it.budget - BUDGET_STEP) } },
-        onPlus = { Store.updateSettings { it.copy(budget = it.budget + BUDGET_STEP) } },
+        onMinus = { LimitChanges.step(Limit.Reels, -BUDGET_STEP) },
+        onPlus = { LimitChanges.step(Limit.Reels, BUDGET_STEP) },
         enabled = !(beast && reelsOver),
     )
+    PendingNote(pending, Limit.Reels)
     timedTabs.forEach { tab ->
         val limit = settings.limitMinutes(tab)
         val over = Budget.timeOver(today.secondsOn(tab.surface), limit)
+        val key = Limit.Minutes(tab.surface, tab.defaultMinutes)
         Hairline()
         StepperRow(
             title = tab.label,
             subtitle = "Minutes a day. Only this tab is blocked when it runs out.",
             value = if (limit > 0) "$limit min" else "Off",
-            onMinus = { setLimit(tab, limit - Budget.TIME_STEP_MINUTES) },
-            onPlus = { setLimit(tab, limit + Budget.TIME_STEP_MINUTES) },
+            onMinus = { LimitChanges.step(key, -Budget.TIME_STEP_MINUTES) },
+            onPlus = { LimitChanges.step(key, Budget.TIME_STEP_MINUTES) },
             enabled = !(beast && over),
         )
+        PendingNote(pending, key)
     }
     if (globalLocked) {
         Text(
@@ -235,30 +252,28 @@ private fun LimitsSection(settings: AppSettings, today: Today, breaks: BreakStat
     }
     Hairline()
     SwitchRow("Block when a limit is used", settings.blockEnabled, enabled = !globalLocked) { on ->
-        Store.updateSettings { it.copy(blockEnabled = on) }
+        LimitChanges.set(Limit.Blocking, on)
     }
+    PendingNote(pending, Limit.Blocking)
     Hairline()
     SwitchRow(
         "Beast Mode",
         settings.beastMode,
         subtitle = "No breaks, and no changes once a limit is used.",
         enabled = !globalLocked,
-    ) { on -> Store.updateSettings { it.copy(beastMode = on) } }
+    ) { on -> LimitChanges.set(Limit.BeastMode, on) }
+    PendingNote(pending, Limit.BeastMode)
     Hairline()
-    val now = System.currentTimeMillis()
+    val now = TrustedTime.now()
     val breakValue = when {
-        breaks.until > now -> "Until ${formatTime(breaks.until)}"
+        breaks.until > now -> "Until ${formatTime(TrustedTime.toWall(breaks.until))}"
         settings.beastMode -> "Off"
-        Budget.breakAvailable(false, breaks.lastWeek, Budget.isoWeek(LocalDate.now())) -> "1 left"
+        Budget.breakAvailable(false, breaks.lastWeek, Budget.isoWeek(TrustedTime.dateOf(now))) -> "1 left"
         else -> "Used"
     }
     ListRow("Emergency break", "${Budget.BREAK_MINUTES} minutes for everything, once a week, after a ${Budget.BREAK_WAIT_SECONDS}-second wait.") {
         Text(breakValue, style = MaterialTheme.typography.bodyMedium, color = Unrot.colors.inkSecondary)
     }
-}
-
-private fun setLimit(tab: TimedTab, minutes: Int) {
-    Store.updateSettings { it.copy(timeLimits = it.timeLimits + (tab.surface to minutes.coerceIn(0, Budget.MAX_TIME_MINUTES))) }
 }
 
 @Composable
@@ -317,7 +332,10 @@ private fun DeveloperSection(context: Context, settings: AppSettings, debug: Deb
                     Modifier.weight(1f),
                     primary = false,
                 )
-                Pill("Reset today", { Store.resetToday() }, Modifier.weight(1f), primary = false)
+                // A test tool: debug builds only, and never in Beast Mode.
+                if (BuildConfig.DEBUG && !settings.beastMode) {
+                    Pill("Reset today", { Store.resetToday() }, Modifier.weight(1f), primary = false)
+                }
             }
         }
     }
@@ -328,6 +346,11 @@ private fun DeveloperSection(context: Context, settings: AppSettings, debug: Deb
 @Composable
 private fun SetupSheet(context: Context, onDismiss: () -> Unit) {
     val c = Unrot.colors
+    val askNotifications = notificationsNeedAsking()
+    val continueToSettings = rememberAskNotificationsThen {
+        SystemActions.openAccessibilitySettings(context)
+        onDismiss()
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -357,10 +380,14 @@ private fun SetupSheet(context: Context, onDismiss: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = c.inkSecondary,
             )
-            Pill("Continue to Settings", {
-                SystemActions.openAccessibilitySettings(context)
-                onDismiss()
-            })
+            if (askNotifications) {
+                Text(
+                    "Unrot first asks to send notifications, so it can tell you if it gets switched off.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.inkSecondary,
+                )
+            }
+            Pill("Continue to Settings", continueToSettings)
             Pill("Switch greyed out? Allow restricted settings", { SystemActions.openAppInfo(context) }, primary = false)
         }
     }

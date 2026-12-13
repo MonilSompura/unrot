@@ -2,6 +2,9 @@
 <!-- No INTERNET permission: in this test build nothing can leave the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Only for the "Unrot is off" alert: asked for once in setup, skipped if denied. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".UnrotApp"
         android:allowBackup="false"

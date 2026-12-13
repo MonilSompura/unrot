@@ -95,8 +95,8 @@ docs/                   research, test log, calibration, screenshots
 ## Roadmap
 
 Next up, from the [research notes](docs/research.md#4-the-plan-easiest-to-see-the-effect-first):
-- Close self-bypasses: changes that loosen a limit apply tomorrow, and changing the clock is
-  detected.
+- ✅ Done: self-bypasses closed. Loosening a limit applies tomorrow, changing the clock is ignored,
+  and Unrot shows how long it was off ([loopholes 1–4](docs/research.md#3-loopholes-in-unrot-today)).
 - A pause before Reels, with a one-tap **Close**.
 - A home-screen widget and a daily summary.
 - Stopping cues inside the feed, and a cooldown after a block.

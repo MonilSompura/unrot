@@ -1,6 +1,7 @@
 package app.unrot.detect
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Intent
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
@@ -14,13 +15,15 @@ import android.widget.Toast
 import app.unrot.block.BubbleState
 import app.unrot.block.BubbleText
 import app.unrot.block.Budget
+import app.unrot.block.OffTime
 import app.unrot.block.TimedUsage
 import app.unrot.block.Overlays
 import app.unrot.data.DebugInfo
+import app.unrot.data.Protection
 import app.unrot.data.Store
+import app.unrot.data.TrustedTime
 import java.io.File
 import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -87,6 +90,28 @@ class ReelDetectorService : AccessibilityService() {
             addLog("Detector connected")
             publishDebug()
         }
+        OffNotice.cancel(this)
+        worker.post {
+            // Before the first heartbeat: was Unrot off since the last one?
+            Protection.onConnected(this)?.let { addLog("Was off ${OffTime.duration(it.seconds)} (${it.reason.label})") }
+            publishDebug()
+            worker.postDelayed(heartbeat, Protection.HEARTBEAT_MS)
+        }
+    }
+
+    /** Proof of life once a minute, so a kill or force-stop shows up as a gap later. */
+    private val heartbeat: Runnable = object : Runnable {
+        override fun run() {
+            Protection.heartbeat()
+            worker.postDelayed(this, Protection.HEARTBEAT_MS)
+        }
+    }
+
+    /** Switched off (Settings, the accessibility shortcut): note the time and say so. */
+    override fun onUnbind(intent: Intent?): Boolean {
+        Protection.onTurnedOff()
+        OffNotice.show(this)
+        return super.onUnbind(intent)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -102,6 +127,7 @@ class ReelDetectorService : AccessibilityService() {
     override fun onDestroy() {
         Log.i(TAG, "destroyed")
         running = false
+        Protection.onTurnedOff()
         if (::overlays.isInitialized) overlays.hideAll()
         if (::workerThread.isInitialized) workerThread.quitSafely()
         if (::dumpThread.isInitialized) dumpThread.quitSafely()
@@ -157,7 +183,7 @@ class ReelDetectorService : AccessibilityService() {
         val tabs = tabsOn(root, parser)
         val settings = Store.settings.value
         val breaks = Store.breaks.value
-        val now = System.currentTimeMillis()
+        val now = TrustedTime.now() // a changed clock can't end a break early or stretch it
         var today = Store.refreshToday()
         var partCount = -1
         var motion: Motion? = null
@@ -199,7 +225,7 @@ class ReelDetectorService : AccessibilityService() {
         )
         publishDebug()
 
-        val breakAvailable = Budget.breakAvailable(settings.beastMode, breaks.lastWeek, Budget.isoWeek(LocalDate.now()))
+        val breakAvailable = Budget.breakAvailable(settings.beastMode, breaks.lastWeek, Budget.isoWeek(TrustedTime.dateOf(now)))
         val content = if (blocking) blockContent(surface!!, rule, today, settings, tabs.barVisible) else null
         val bubble = bubbleState(rule, today, settings, (surface as? Surface.Timed)?.tab)
         main.post {
@@ -310,7 +336,7 @@ class ReelDetectorService : AccessibilityService() {
                 val bubble = bubbleState(rule!!, Store.today.value, settings, tab)
                 main.post { if (!overlays.blockVisible) overlays.showBubble(bubble) }
             }
-            if (Budget.shouldBlockTime(used, settings.limitMinutes(tab), settings.blockEnabled, System.currentTimeMillis(), Store.breaks.value.until)) {
+            if (Budget.shouldBlockTime(used, settings.limitMinutes(tab), settings.blockEnabled, TrustedTime.now(), Store.breaks.value.until)) {
                 flushTime()
                 ticking = false
                 scheduleSettle(debounce = true) // shows the block
@@ -452,7 +478,7 @@ class ReelDetectorService : AccessibilityService() {
     }
 
     private fun startBreak() {
-        Store.startBreak(System.currentTimeMillis())
+        Store.startBreak(TrustedTime.now())
         overlays.hideBlock()
         worker.post { addLog("Break started (${Budget.BREAK_MINUTES} min)") }
     }

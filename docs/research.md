@@ -75,10 +75,10 @@ Common ways around blockers, with the best counter for each:
 
 | # | Loophole | How someone does it | Severity | Fix |
 |---|---|---|---|---|
-| 1 | **"Reset today"** wipes the counts | Developer section → Reset today | 🔴 High | Debug builds only; never in Beast Mode |
-| 2 | **Raise a limit or switch blocking off** instantly | − / + buttons and the switch, any time (Beast Mode only locks after the limit is used) | 🔴 High | Loosening applies tomorrow, tightening applies now (the Allcott design) |
-| 3 | **Switch off the accessibility service or force-stop Unrot** | Settings → Accessibility, or App info → Force stop (Android 17 then turns the service off) | 🔴 High | Detect the gap: alert and show "Unrot was off for 2 h". Beast Mode: block those settings pages |
-| 4 | **Change the date or time** | Set the clock forward: a new day with fresh limits and a new weekly break. Set it back: a 5-minute break lasts hours | 🔴 High | Track elapsed time (`elapsedRealtime`) and detect clock jumps |
+| 1 | **"Reset today"** wipes the counts | Developer section → Reset today | ✅ Fixed | Debug builds only, and hidden in Beast Mode |
+| 2 | **Raise a limit or switch blocking off** instantly | − / + buttons and the switch, any time (Beast Mode only locks after the limit is used) | ✅ Fixed | Loosening (more reels or minutes; a time limit, blocking or Beast Mode switched off) applies the next day; tightening applies now and cancels it. In the first 24 hours every change applies at once (the Allcott design) |
+| 3 | **Switch off the accessibility service or force-stop Unrot** | Settings → Accessibility, or App info → Force stop (Android 17 then turns the service off) | ✅ Fixed (detected) | A heartbeat and Android's exit reasons find the gap: "Unrot was off for 2 h 10 min today (force-stopped)", and an "Unrot is off" notification. Still open: blocking those settings pages in Beast Mode |
+| 4 | **Change the date or time** | Set the clock forward: a new day with fresh limits and a new weekly break. Set it back: a 5-minute break lasts hours | ✅ Fixed | A trusted clock: within a boot, jumps over 5 minutes are ignored (`elapsedRealtime`); across restarts it never goes back. Known gap: clock forward, then restart the phone |
 | 5 | **Other apps and browsers** | Instagram Lite, Facebook Reels, Snapchat Spotlight, TikTok, instagram.com/reels or youtube.com/shorts in Chrome, ReVanced | 🔴 High | Add packages (Lite apps first), then browsers |
 | 6 | **Picture-in-picture** | Press Home on a blocked Short; it keeps playing | 🟠 Medium | Treat a PiP window as the same surface |
 | 7 | **Silent breakage** | An Instagram update renames views, or a battery saver kills the service. Counting stops and nobody notices | 🟠 Medium | A "protection health" check; warn when the feed hasn't been seen for a while |

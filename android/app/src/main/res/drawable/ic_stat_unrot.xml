@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon: the launcher's brain as a white outline (only the alpha shows). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group
+        android:translateX="-26"
+        android:translateY="-26.5">
+        <path
+            android:pathData="M54,32 C65,32 74,39 74,50 C78,52 80,57 78,62 C80,70 74,77 65,77 L43,77 C34,77 28,70 30,62 C28,57 30,52 34,50 C34,39 43,32 54,32 Z"
+            android:strokeWidth="4"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M54,36 L54,73 M43,47 C47,51 47,57 43,61 M65,47 C61,51 61,57 65,61"
+            android:strokeWidth="4"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

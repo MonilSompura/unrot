@@ -24,6 +24,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true // BuildConfig.DEBUG keeps test tools like "Reset today" out of release builds
     }
 }
 

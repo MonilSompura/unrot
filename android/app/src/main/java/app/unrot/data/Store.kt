@@ -2,11 +2,11 @@ package app.unrot.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.unrot.BuildConfig
 import app.unrot.block.Budget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.LocalDate
 
 data class AppSettings(
     val budget: Int = 30,
@@ -51,7 +51,7 @@ object Store {
     private lateinit var prefs: SharedPreferences
 
     private val _settings = MutableStateFlow(AppSettings())
-    private val _today = MutableStateFlow(Today(LocalDate.now().toString(), emptyMap()))
+    private val _today = MutableStateFlow(Today(TrustedTime.today().toString(), emptyMap()))
     private val _breaks = MutableStateFlow(BreakState())
     private val _debug = MutableStateFlow(DebugInfo())
 
@@ -63,6 +63,7 @@ object Store {
     @Synchronized
     fun init(context: Context) {
         if (::prefs.isInitialized) return
+        TrustedTime.init(context)
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         _settings.value = AppSettings(
             budget = prefs.getInt("budget", 30),
@@ -77,13 +78,17 @@ object Store {
                 .toMap(),
         )
         _breaks.value = BreakState(prefs.getLong("breakUntil", 0L), prefs.getString("lastBreakWeek", null))
+        LimitChanges.init(context)
+        Protection.init(context)
         refreshToday()
     }
 
     /** Re-reads today's counts. Also handles the switch to a new day at midnight. */
     @Synchronized
     fun refreshToday(): Today {
-        val date = LocalDate.now().toString()
+        val day = TrustedTime.today()
+        LimitChanges.applyDue(day) // a loosened limit takes effect on the next (trusted) day
+        val date = day.toString()
         val all = prefs.all
         return Today(date, intsWithPrefix(all, countPrefix(date)), intsWithPrefix(all, secondsPrefix(date)))
             .also { _today.value = it }
@@ -91,7 +96,7 @@ object Store {
 
     @Synchronized
     fun increment(pkg: String): Today {
-        val key = countPrefix(LocalDate.now().toString()) + pkg
+        val key = countPrefix(TrustedTime.today().toString()) + pkg
         prefs.edit().putInt(key, prefs.getInt(key, 0) + 1).apply()
         return refreshToday()
     }
@@ -100,14 +105,17 @@ object Store {
     @Synchronized
     fun addSeconds(surface: String, seconds: Int): Today {
         if (seconds <= 0) return _today.value
-        val key = secondsPrefix(LocalDate.now().toString()) + surface
+        val key = secondsPrefix(TrustedTime.today().toString()) + surface
         prefs.edit().putInt(key, prefs.getInt(key, 0) + seconds).apply()
         return refreshToday()
     }
 
+    /** A test tool: debug builds only, and never in Beast Mode. */
     @Synchronized
     fun resetToday() {
-        val date = LocalDate.now().toString()
+        if (!BuildConfig.DEBUG || _settings.value.beastMode) return
+        Protection.resetToday()
+        val date = TrustedTime.today().toString()
         val prefixes = listOf(countPrefix(date), secondsPrefix(date))
         val editor = prefs.edit()
         prefs.all.keys.filter { k -> prefixes.any { k.startsWith(it) } }.forEach(editor::remove)
@@ -137,7 +145,7 @@ object Store {
 
     @Synchronized
     fun startBreak(nowMillis: Long) {
-        val b = BreakState(nowMillis + Budget.BREAK_MINUTES * 60_000L, Budget.isoWeek(LocalDate.now()))
+        val b = BreakState(nowMillis + Budget.BREAK_MINUTES * 60_000L, Budget.isoWeek(TrustedTime.dateOf(nowMillis)))
         prefs.edit().putLong("breakUntil", b.until).putString("lastBreakWeek", b.lastWeek).apply()
         _breaks.value = b
     }
