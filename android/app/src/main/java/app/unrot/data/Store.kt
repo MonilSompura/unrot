@@ -78,6 +78,7 @@ object Store {
         )
         _breaks.value = BreakState(prefs.getLong("breakUntil", 0L), prefs.getString("lastBreakWeek", null))
         refreshToday()
+        loadFriction()
     }
 
     /** Re-reads today's counts. Also handles the switch to a new day at midnight. */
@@ -108,11 +109,12 @@ object Store {
     @Synchronized
     fun resetToday() {
         val date = LocalDate.now().toString()
-        val prefixes = listOf(countPrefix(date), secondsPrefix(date))
+        val prefixes = listOf(countPrefix(date), secondsPrefix(date)) + FrictionKeys.dayPrefixes(date)
         val editor = prefs.edit()
         prefs.all.keys.filter { k -> prefixes.any { k.startsWith(it) } }.forEach(editor::remove)
         editor.apply()
         refreshToday()
+        refreshFrictionToday()
     }
 
     @Synchronized
@@ -141,6 +143,42 @@ object Store {
         prefs.edit().putLong("breakUntil", b.until).putString("lastBreakWeek", b.lastWeek).apply()
         _breaks.value = b
     }
+
+    // ---- Friction: the pause before Reels, the stopping cue and bedtime (keys in data/Friction.kt)
+
+    private val _friction = MutableStateFlow(FrictionSettings())
+    private val _frictionToday = MutableStateFlow(FrictionToday(LocalDate.now().toString()))
+    val friction: StateFlow<FrictionSettings> = _friction.asStateFlow()
+    /** Today's Reels/Shorts opens and closes, per app. */
+    val frictionToday: StateFlow<FrictionToday> = _frictionToday.asStateFlow()
+
+    private fun loadFriction() {
+        _friction.value = FrictionKeys.read(prefs)
+        refreshFrictionToday()
+    }
+
+    @Synchronized
+    fun updateFriction(transform: (FrictionSettings) -> FrictionSettings) {
+        _friction.value = FrictionKeys.write(prefs, transform(_friction.value))
+    }
+
+    /** Records a new Reels/Shorts session ("open") in [pkg]; returns today's opens there. */
+    @Synchronized
+    fun addOpen(pkg: String): Int =
+        FrictionKeys.bump(prefs, FrictionKeys.OPENS, LocalDate.now().toString(), pkg).also { refreshFrictionToday() }
+
+    /** Records a Close on the pause or the stopping cue in [pkg]. */
+    @Synchronized
+    fun addClose(pkg: String): Int =
+        FrictionKeys.bump(prefs, FrictionKeys.CLOSES, LocalDate.now().toString(), pkg).also { refreshFrictionToday() }
+
+    @Synchronized
+    fun opensToday(pkg: String): Int = FrictionKeys.count(prefs, FrictionKeys.OPENS, LocalDate.now().toString(), pkg)
+
+    /** Re-reads today's opens and closes; also moves to the new day after midnight. */
+    @Synchronized
+    fun refreshFrictionToday(): FrictionToday =
+        FrictionKeys.today(prefs, LocalDate.now().toString()).also { _frictionToday.value = it }
 
     fun publishDebug(info: DebugInfo) {
         _debug.value = info

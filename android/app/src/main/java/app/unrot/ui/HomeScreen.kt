@@ -96,6 +96,7 @@ fun HomeScreen() {
             }
             TodaySection(today, labels, settings, timedTabs)
             LimitsSection(settings, today, breaks, timedTabs)
+            FrictionSection(settings)
             PhoneSection(context, settings)
             DeveloperSection(context, settings, debug, dumps) { dumps = SystemActions.listDumps(context) }
             Spacer(Modifier.height(48.dp))

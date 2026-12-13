@@ -48,6 +48,7 @@ class ReelDetectorService : AccessibilityService() {
     private lateinit var dumpThread: HandlerThread
     private lateinit var dumper: Handler
     private lateinit var overlays: Overlays
+    private lateinit var friction: FrictionController
     private var rules: Map<String, AppRule> = emptyMap()
     private var parsers: Map<String, FeedParser> = emptyMap()
 
@@ -81,6 +82,9 @@ class ReelDetectorService : AccessibilityService() {
             onGoBack = ::goBack,
             onStartBreak = ::startBreak,
         )
+        friction = FrictionController(this, overlays, resettle = { worker.post { scheduleSettle(debounce = true) } }) { message ->
+            worker.post { addLog(message) }
+        }
         running = true
         Log.i(TAG, "connected")
         worker.post {
@@ -171,13 +175,17 @@ class ReelDetectorService : AccessibilityService() {
             else -> null // can't tell: leave the block as it is
         }
         if (result is FeedResult.Found) lastFeedFoundAt = SystemClock.uptimeMillis()
-        val blocking = when (surface) {
+        // Bedtime blocks Reels and the timed tabs at night (FrictionController).
+        val bedtime = friction.bedtimeBlock(rule, surface == Surface.Reels || surface is Surface.Timed, tabs.barVisible, now, breaks.until)
+        val blocking = bedtime != null || when (surface) {
             Surface.Reels -> Budget.shouldBlock(today.total, settings.budget, settings.blockEnabled, now, breaks.until)
             is Surface.Timed -> Budget.shouldBlockTime(
                 today.secondsOn(surface.tab.surface), settings.limitMinutes(surface.tab), settings.blockEnabled, now, breaks.until,
             )
             Surface.Free, null -> false
         }
+        // The pause before Reels and the stopping cue: nothing is counted while either is up.
+        var gate = friction.onSettle(rule, onReels = surface == Surface.Reels, known = surface != null, blocked = blocking)
 
         if (result is FeedResult.Found) {
             lastFeedId = result.node.viewId
@@ -185,10 +193,12 @@ class ReelDetectorService : AccessibilityService() {
             lastSignatureHash = parts.takeIf { it.isNotEmpty() }?.hashCode()?.let(Integer::toHexString)
             partCount = parts.size
             motion = parser.motion(result.node)
-            counted = !blocking && counter.onFeedSettled(rule.pkg, parts, motion)
+            counted = !blocking && gate.letsCount && counter.onFeedSettled(rule.pkg, parts, motion)
             if (counted) {
                 today = Store.increment(rule.pkg)
                 addLog("+1 ${rule.label} (today ${today.total})")
+                val usedUp = Budget.shouldBlock(today.total, settings.budget, settings.blockEnabled, now, breaks.until)
+                gate = friction.onCounted(rule, gate, blockedNext = usedUp)
             }
         }
         if (surface is Surface.Timed && !blocking) startTicking()
@@ -200,13 +210,15 @@ class ReelDetectorService : AccessibilityService() {
         publishDebug()
 
         val breakAvailable = Budget.breakAvailable(settings.beastMode, breaks.lastWeek, Budget.isoWeek(LocalDate.now()))
-        val content = if (blocking) blockContent(surface!!, rule, today, settings, tabs.barVisible) else null
+        val content = bedtime ?: if (blocking) blockContent(surface!!, rule, today, settings, tabs.barVisible) else null
         val bubble = bubbleState(rule, today, settings, (surface as? Surface.Timed)?.tab)
+        val card = gate
         main.post {
             when {
                 content != null -> overlays.showBlock(content, breakAvailable, tabs.barTop)
                 surface != null -> overlays.hideBlock()
             }
+            friction.render(card, tabs.barTop)
             // The block screen already shows the count; keep the bubble out of the way there.
             if (settings.bubbleEnabled && !overlays.blockVisible) overlays.showBubble(bubble) else overlays.hideBubble()
             if (overlays.anyVisible) worker.post(::startPolling)

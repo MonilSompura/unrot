@@ -40,15 +40,21 @@ class Overlays(
     private var bubble: BubbleView? = null
     private var block: BlockView? = null
     private var blockBottom: Int? = null
+    private var card: FrictionCardView? = null
+    private var cardBottom: Int? = null
 
     @Volatile var bubbleVisible = false
         private set
     @Volatile var blockVisible = false
         private set
-    val anyVisible: Boolean get() = bubbleVisible || blockVisible
+    /** The pause before Reels or the stopping cue is up. */
+    @Volatile var cardVisible = false
+        private set
+    val anyVisible: Boolean get() = bubbleVisible || blockVisible || cardVisible
 
     /** Shows or updates the floating counter. Tap it to expand; hold it to save a screen dump. */
     fun showBubble(state: BubbleState) {
+        if (cardVisible) return // the pause and the cue keep the screen to themselves
         val view = bubble ?: BubbleView(themed).takeIf { add(it.root, it.params) }?.also {
             bubble = it
             bubbleVisible = true
@@ -95,9 +101,47 @@ class Overlays(
         blockVisible = false
     }
 
+    /**
+     * Shows the pause before Reels or the stopping cue ([FrictionCardView]) in the block screen's
+     * window, stopping at [bottom] like the block. The same card again only moves; a new one
+     * starts its own countdown.
+     */
+    fun showCard(content: FrictionCard, bottom: Int?, onClose: () -> Unit, onContinue: () -> Unit) {
+        val shown = card
+        if (shown != null && shown.key == content.key) {
+            if (bottom != cardBottom) {
+                update(shown.root, blockParams(bottom))
+                cardBottom = bottom
+            }
+            shown.update(content)
+            return
+        }
+        hideCard()
+        hideBubble()
+        val view = FrictionCardView(themed, content, onClose, onContinue)
+        if (!add(view.root, blockParams(bottom))) {
+            view.dispose()
+            return
+        }
+        card = view
+        cardBottom = bottom
+        cardVisible = true
+    }
+
+    fun hideCard() {
+        card?.let {
+            it.dispose()
+            remove(it.root)
+        }
+        card = null
+        cardBottom = null
+        cardVisible = false
+    }
+
     fun hideAll() {
         hideBubble()
         hideBlock()
+        hideCard()
     }
 
     /** The floating counter: a small pill ("🧠 12" or "⏱ 11:48") that expands into today's limits. */
