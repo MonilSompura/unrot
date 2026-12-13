@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The home-screen widget. RemoteViews only inflate framework layouts and widgets (no plain
+    View or Space); WidgetResourcesTest checks this. The content stays centered as one block when
+    the widget is made taller. The texts below are what the widget picker previews: a fresh
+    morning with the default limits.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_preview_count"
+            android:textColor="@color/widget_ink"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/widget_caption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/widget_preview_caption"
+            android:textColor="@color/widget_ink_secondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/widget_emoji"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no"
+            android:text="@string/widget_preview_emoji"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <!-- One bar per meter color; the updater shows the one for today's level. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginTop="8dp">
+
+        <ProgressBar
+            android:id="@+id/widget_meter"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:max="1000"
+            android:maxHeight="4dp"
+            android:minHeight="4dp"
+            android:progressDrawable="@drawable/widget_meter" />
+
+        <ProgressBar
+            android:id="@+id/widget_meter_warning"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:max="1000"
+            android:maxHeight="4dp"
+            android:minHeight="4dp"
+            android:progressDrawable="@drawable/widget_meter"
+            android:progressTint="@color/widget_warning"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/widget_meter_used"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:max="1000"
+            android:maxHeight="4dp"
+            android:minHeight="4dp"
+            android:progressDrawable="@drawable/widget_meter"
+            android:progressTint="@color/widget_critical"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Shrinks to fit (down to 9sp) on narrow widgets instead of cutting off "Explore". -->
+    <TextView
+        android:id="@+id/widget_timers"
+        android:layout_width="match_parent"
+        android:layout_height="18dp"
+        android:layout_marginTop="8dp"
+        android:autoSizeMaxTextSize="13sp"
+        android:autoSizeMinTextSize="9sp"
+        android:autoSizeStepGranularity="1sp"
+        android:autoSizeTextType="uniform"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/widget_preview_timers"
+        android:textColor="@color/widget_ink_secondary"
+        android:textSize="13sp" />
+</LinearLayout>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's thin meter: a rounded track and a rounded ink fill (tinted for warning and used). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <solid android:color="@color/widget_track" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <!-- scale, not clip: the fill keeps its rounded end at every length -->
+        <scale
+            android:scaleGravity="start"
+            android:scaleWidth="100%">
+            <shape android:shape="rectangle">
+                <corners android:radius="2dp" />
+                <solid android:color="@color/widget_ink" />
+            </shape>
+        </scale>
+    </item>
+</layer-list>

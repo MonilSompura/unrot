@@ -91,12 +91,12 @@ Common ways around blockers, with the best counter for each:
 |---|---|---|---|
 | **Now** | Close loopholes 1, 2, 4 | Allcott (loosen tomorrow); ScreenZen and Freedom (clock) | S |
 | **Now** | **Pause before Reels**: 5–10 s, with your own reason and one big **Close** button, showing "Opened 7× today" | Grüning (36% abandon, −57% opens); LocknType (effort works) | M |
-| **Now** | **See it without opening the app**: a home-screen widget (reels count, time left), a daily summary ("Yesterday 23 reels, −30%"), and a 7-day chart in the app | Rixen and Zhang (exits come from outside the feed) | M |
+| ✅ **Done** | **See it without opening the app**: a home-screen widget (reels, a thin bar, time left on Home and Explore) and a 7-day chart in the app with "Yesterday 23 reels · −30% vs the day before". Still to do: that summary as a daily notification | Rixen and Zhang (exits come from outside the feed) | M |
 | **Next** | **Stopping cues in the feed**: a soft card every 20 reels ("20 reels. Keep going?") | Rixen and Zhang; Meinhardt (explicit beats gradual) | S |
 | **Next** | **Cooldown** after a block or a long session (e.g. 30 min) | Meinhardt (13.7% came back within 5 min) | S |
 | **Next** | **Protection check**: alert when the service is off, log "off" gaps, guide battery settings | Unpluq and AppBlock docs; silent failure is why people quit | M |
 | **Next** | Cover **Instagram Lite, Facebook Reels, TikTok** | Allcott (use moves to other apps); BrainPal | M |
-| **Next** | **Setup checklist**: grayscale, notifications off, bedtime cutoff | Olson (−57 min/day), Zimmermann & Sobolev, He (sleep) | S |
+| ✅ **Done** | **Setup checklist** ("Make it stick"): grayscale, Instagram notifications off, keep Unrot running, phone out of the bedroom. Still to do: a bedtime cutoff | Olson (−57 min/day), Zimmermann & Sobolev, He (sleep) | S |
 | **Later** | **Friends and squads**, partner-held unlock code | NUGU (d=0.99); one sec and Clearspace partner features | L |
 | **Later** | Beast Mode guards: block Unrot's App-info and Accessibility pages, Device Admin against uninstalling | AppBlock, Freedom (Google Play rules apply) | M |
 | **Later** | Browsers, PiP, remote parser updates (needs internet: a trade-off with "no internet") | AppBlock (PiP), Freedom (browsers) | L |

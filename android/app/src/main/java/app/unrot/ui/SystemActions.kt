@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import app.unrot.detect.ReelDetectorService
@@ -30,6 +31,18 @@ object SystemActions {
 
     fun openBatterySettings(context: Context) {
         if (!start(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) openAppInfo(context)
+    }
+
+    /** True once battery use is Unrestricted (Android no longer optimizes Unrot's battery use). */
+    fun isBatteryUnrestricted(context: Context): Boolean =
+        context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
+
+    /** Another app's notification settings (e.g. Instagram's), or its App info page if that can't open. */
+    fun openNotificationSettings(context: Context, pkg: String) {
+        val notifications = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
+        if (!start(context, notifications)) {
+            start(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)))
+        }
     }
 
     fun listDumps(context: Context): List<File> =

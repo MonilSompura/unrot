@@ -36,6 +36,9 @@ leaves the rest of the app alone.
 | ⏱️ **Timers for Home and Explore** | Separate daily minutes for Instagram Home and Explore. The timer runs only while that tab is on screen and the screen is on. |
 | 🚫 **Blocks only what ran out** | Each limit blocks only its own surface. The block stops above Instagram's tab bar, so Messages and Profile stay one tap away. |
 | 🫧 **Floating counter** | Shows your reel count, or a ⏱ icon on Home and Explore. Tap it to see all of today's limits, and drag it anywhere. |
+| 📱 **Home-screen widget** | Today's reels against your budget with a thin bar, your brain, and the time left on Home and Explore, without opening the app. |
+| 📊 **Last 7 days** | Reels per day against your budget, minutes on Home and Explore, and yesterday compared with the day before. |
+| ✅ **Make it stick** | A short checklist: grayscale, Instagram notifications off, keep Unrot running, phone out of the bedroom. |
 | 🧠 **Brain score** | Starts at 100% each morning and drops a little with every reel. |
 | 🆘 **Emergency break** | 5 minutes, once a week, after a 10-second wait. |
 | 😈 **Beast Mode** | No breaks, and no changes once a limit is used. |
@@ -86,7 +89,7 @@ android/app/src/main/java/app/unrot/
   block/    Budget rules, Overlays (bubble + block screen), BubbleText
   data/     Store: settings and today's counts (SharedPreferences, on-device only)
   score/    BrainScore
-  ui/       Compose screens and theme
+  ui/       Compose screens and theme; widget/ is the home-screen widget
 android/app/src/test/   unit tests + replays of real screens (all text anonymized)
 tools/                  scripts that turn screen dumps into text-free test fixtures
 docs/                   research, test log, calibration, screenshots
@@ -98,7 +101,7 @@ Next up, from the [research notes](docs/research.md#4-the-plan-easiest-to-see-th
 - Close self-bypasses: changes that loosen a limit apply tomorrow, and changing the clock is
   detected.
 - A pause before Reels, with a one-tap **Close**.
-- A home-screen widget and a daily summary.
+- A daily summary notification ("Yesterday 23 reels, −30%").
 - Stopping cues inside the feed, and a cooldown after a block.
 - Cover Instagram Lite, Facebook Reels and TikTok.
 - Friends and squads.

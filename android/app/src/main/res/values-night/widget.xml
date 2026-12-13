@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The widget in dark mode: the app's dark palette (ui/Theme.kt). Warning and critical don't change. -->
+    <color name="widget_surface">#191919</color>
+    <color name="widget_ink">#EFEFEF</color>
+    <color name="widget_ink_secondary">#9C9C9C</color>
+    <color name="widget_hairline">#2A2A2A</color>
+    <color name="widget_track">#2A2A2A</color>
+</resources>

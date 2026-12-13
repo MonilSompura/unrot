@@ -188,6 +188,7 @@ class ReelDetectorService : AccessibilityService() {
             counted = !blocking && counter.onFeedSettled(rule.pkg, parts, motion)
             if (counted) {
                 today = Store.increment(rule.pkg)
+                app.unrot.ui.widget.WidgetUpdater.request(this, now = true)
                 addLog("+1 ${rule.label} (today ${today.total})")
             }
         }
@@ -349,6 +350,7 @@ class ReelDetectorService : AccessibilityService() {
         val seconds = (pendingMillis / 1000).toInt()
         if (seconds > 0) {
             Store.addSeconds(surface, seconds)
+            app.unrot.ui.widget.WidgetUpdater.request(this) // throttled: at most every 30 s
             pendingMillis -= seconds * 1000L
         }
     }
