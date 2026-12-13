@@ -1,0 +1,24 @@
+{
+ "package": "com.instagram.android",
+ "screen": [1080, 2400],
+ "savedAt": "synthetic: hand-made to test the parser; replace with real dumps from your phone",
+ "root": {"cls": "android.widget.FrameLayout", "b": [0, 0, 1080, 2400], "v": true, "kids": [
+  {"id": "com.instagram.android:id/clips_viewer_view_pager", "cls": "androidx.viewpager2.widget.ViewPager2", "b": [0, 0, 1080, 2280], "v": true, "kids": [
+   {"cls": "androidx.recyclerview.widget.RecyclerView", "b": [0, 0, 1080, 2280], "v": true, "kids": [
+    {"cls": "android.widget.FrameLayout", "b": [0, 0, 1080, 2280], "v": true, "kids": [
+     {"cls": "android.widget.TextView", "text": "creator_one", "b": [40, 1900, 400, 1960], "v": true},
+     {"cls": "android.widget.TextView", "text": "Morning routine that changed my life", "b": [40, 1970, 900, 2030], "v": true},
+     {"cls": "android.widget.Button", "desc": "Like", "b": [960, 1500, 1040, 1580], "v": true},
+     {"cls": "android.widget.SeekBar", "desc": "0:03", "b": [0, 2260, 1080, 2280], "v": true}
+    ]},
+    {"cls": "android.widget.FrameLayout", "b": [0, 2280, 1080, 4560], "v": false, "kids": [
+     {"cls": "android.widget.TextView", "text": "creator_two", "b": [40, 4180, 400, 4240], "v": false}
+    ]}
+   ]}
+  ]},
+  {"id": "com.instagram.android:id/tab_bar", "cls": "android.widget.LinearLayout", "b": [0, 2280, 1080, 2400], "v": true, "kids": [
+   {"cls": "android.widget.FrameLayout", "desc": "Home", "b": [0, 2280, 216, 2400], "v": true},
+   {"cls": "android.widget.FrameLayout", "desc": "Reels", "b": [432, 2280, 648, 2400], "v": true}
+  ]}
+ ]}
+}

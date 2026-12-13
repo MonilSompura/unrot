@@ -1,0 +1,157 @@
+package app.unrot.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import app.unrot.block.Budget
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDate
+
+data class AppSettings(
+    val budget: Int = 30,
+    val blockEnabled: Boolean = true,
+    val beastMode: Boolean = false,
+    val bubbleEnabled: Boolean = true,
+    /** Daily minutes per timed surface ("<package>/<key>"); missing = the tab's default, 0 = no limit. */
+    val timeLimits: Map<String, Int> = emptyMap(),
+    /** Where the user dragged the floating counter: offset from the right and top edges, px (-1 = default). */
+    val bubbleX: Int = -1,
+    val bubbleY: Int = -1,
+) {
+    fun limitMinutes(tab: app.unrot.detect.TimedTab): Int = timeLimits[tab.surface] ?: tab.defaultMinutes
+}
+
+data class Today(
+    val date: String,
+    val perApp: Map<String, Int>,
+    /** Seconds used today per timed surface ("<package>/<key>"). */
+    val seconds: Map<String, Int> = emptyMap(),
+) {
+    val total: Int get() = perApp.values.sum()
+    fun secondsOn(surface: String): Int = seconds[surface] ?: 0
+}
+
+data class BreakState(val until: Long = 0L, val lastWeek: String? = null)
+
+data class DebugInfo(
+    val eventsByType: Map<String, Long> = emptyMap(),
+    val lastFeedId: String? = null,
+    val lastSignatureHash: String? = null,
+    val learnedIds: Map<String, String> = emptyMap(),
+    val log: List<String> = emptyList(),
+)
+
+/**
+ * Everything the app keeps, on this phone only (SharedPreferences). Shared by the detector
+ * service and the UI, which run in the same process.
+ */
+object Store {
+    private const val PREFS = "unrot"
+    private lateinit var prefs: SharedPreferences
+
+    private val _settings = MutableStateFlow(AppSettings())
+    private val _today = MutableStateFlow(Today(LocalDate.now().toString(), emptyMap()))
+    private val _breaks = MutableStateFlow(BreakState())
+    private val _debug = MutableStateFlow(DebugInfo())
+
+    val settings: StateFlow<AppSettings> = _settings.asStateFlow()
+    val today: StateFlow<Today> = _today.asStateFlow()
+    val breaks: StateFlow<BreakState> = _breaks.asStateFlow()
+    val debug: StateFlow<DebugInfo> = _debug.asStateFlow()
+
+    @Synchronized
+    fun init(context: Context) {
+        if (::prefs.isInitialized) return
+        prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        _settings.value = AppSettings(
+            budget = prefs.getInt("budget", 30),
+            blockEnabled = prefs.getBoolean("blockEnabled", true),
+            beastMode = prefs.getBoolean("beastMode", false),
+            bubbleEnabled = prefs.getBoolean("bubbleEnabled", true),
+            bubbleX = prefs.getInt("bubbleX", -1),
+            bubbleY = prefs.getInt("bubbleY", -1),
+            timeLimits = prefs.all
+                .filterKeys { it.startsWith(LIMIT_PREFIX) }
+                .mapNotNull { (key, value) -> (value as? Int)?.let { key.removePrefix(LIMIT_PREFIX) to it } }
+                .toMap(),
+        )
+        _breaks.value = BreakState(prefs.getLong("breakUntil", 0L), prefs.getString("lastBreakWeek", null))
+        refreshToday()
+    }
+
+    /** Re-reads today's counts. Also handles the switch to a new day at midnight. */
+    @Synchronized
+    fun refreshToday(): Today {
+        val date = LocalDate.now().toString()
+        val all = prefs.all
+        return Today(date, intsWithPrefix(all, countPrefix(date)), intsWithPrefix(all, secondsPrefix(date)))
+            .also { _today.value = it }
+    }
+
+    @Synchronized
+    fun increment(pkg: String): Today {
+        val key = countPrefix(LocalDate.now().toString()) + pkg
+        prefs.edit().putInt(key, prefs.getInt(key, 0) + 1).apply()
+        return refreshToday()
+    }
+
+    /** Adds [seconds] of use to a timed surface (e.g. Instagram Home) for today. */
+    @Synchronized
+    fun addSeconds(surface: String, seconds: Int): Today {
+        if (seconds <= 0) return _today.value
+        val key = secondsPrefix(LocalDate.now().toString()) + surface
+        prefs.edit().putInt(key, prefs.getInt(key, 0) + seconds).apply()
+        return refreshToday()
+    }
+
+    @Synchronized
+    fun resetToday() {
+        val date = LocalDate.now().toString()
+        val prefixes = listOf(countPrefix(date), secondsPrefix(date))
+        val editor = prefs.edit()
+        prefs.all.keys.filter { k -> prefixes.any { k.startsWith(it) } }.forEach(editor::remove)
+        editor.apply()
+        refreshToday()
+    }
+
+    @Synchronized
+    fun updateSettings(transform: (AppSettings) -> AppSettings) {
+        val s = transform(_settings.value).let { t ->
+            t.copy(
+                budget = t.budget.coerceIn(Budget.MIN_BUDGET, Budget.MAX_BUDGET),
+                timeLimits = t.timeLimits.mapValues { it.value.coerceIn(0, Budget.MAX_TIME_MINUTES) },
+            )
+        }
+        val editor = prefs.edit()
+            .putInt("budget", s.budget)
+            .putBoolean("blockEnabled", s.blockEnabled)
+            .putBoolean("beastMode", s.beastMode)
+            .putBoolean("bubbleEnabled", s.bubbleEnabled)
+            .putInt("bubbleX", s.bubbleX)
+            .putInt("bubbleY", s.bubbleY)
+        s.timeLimits.forEach { (surface, minutes) -> editor.putInt(LIMIT_PREFIX + surface, minutes) }
+        editor.apply()
+        _settings.value = s
+    }
+
+    @Synchronized
+    fun startBreak(nowMillis: Long) {
+        val b = BreakState(nowMillis + Budget.BREAK_MINUTES * 60_000L, Budget.isoWeek(LocalDate.now()))
+        prefs.edit().putLong("breakUntil", b.until).putString("lastBreakWeek", b.lastWeek).apply()
+        _breaks.value = b
+    }
+
+    fun publishDebug(info: DebugInfo) {
+        _debug.value = info
+    }
+
+    private fun countPrefix(date: String) = "count|$date|"
+    private fun secondsPrefix(date: String) = "secs|$date|"
+    private const val LIMIT_PREFIX = "limit|"
+
+    private fun intsWithPrefix(all: Map<String, *>, prefix: String): Map<String, Int> =
+        all.filterKeys { it.startsWith(prefix) }
+            .mapNotNull { (key, value) -> (value as? Int)?.let { key.removePrefix(prefix) to it } }
+            .toMap()
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Unrot" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/unrot_background</item>
+    </style>
+    <color name="unrot_background">#FAFAF8</color>
+    <color name="ic_launcher_background">#FF6F91</color>
+</resources>

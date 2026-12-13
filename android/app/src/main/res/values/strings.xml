@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Unrot</string>
+    <string name="service_label">Unrot reel counter</string>
+    <string name="detector_disclosure">Unrot counts the Reels and Shorts you scroll in Instagram and YouTube, and can block them when your daily reel budget is used up. It only looks at those two apps, only keeps counts on this phone, and never reads your messages or sends screen content anywhere.</string>
+</resources>

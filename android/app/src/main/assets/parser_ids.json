@@ -1,0 +1,49 @@
+{
+  "_note": "YouTube feedIds confirmed on YouTube 21.18.164 (Android 17 emulator). Instagram tab IDs confirmed on Instagram 458.0.0.58.163 (Samsung phone, Android 17); the Instagram feedIds are still unconfirmed guesses. idHints are substrings used if no exact feed ID matches. All dated 2026-12-13.",
+  "apps": [
+    {
+      "package": "com.instagram.android",
+      "label": "Instagram Reels",
+      "feedIds": [
+        "com.instagram.android:id/clips_viewer_view_pager"
+      ],
+      "idHints": [
+        "clips_viewer"
+      ],
+      "reelTabIds": [
+        "com.instagram.android:id/clips_tab"
+      ],
+      "timedTabs": [
+        {
+          "key": "home",
+          "label": "Instagram Home",
+          "tabIds": [
+            "com.instagram.android:id/feed_tab"
+          ],
+          "defaultMinutes": 15
+        },
+        {
+          "key": "explore",
+          "label": "Instagram Explore",
+          "tabIds": [
+            "com.instagram.android:id/search_tab"
+          ],
+          "defaultMinutes": 10
+        }
+      ]
+    },
+    {
+      "package": "com.google.android.youtube",
+      "label": "YouTube Shorts",
+      "feedIds": [
+        "com.google.android.youtube:id/reel_recycler",
+        "com.google.android.youtube:id/reel_player_page_container"
+      ],
+      "idHints": [
+        "reel_recycler",
+        "reel_player",
+        "reel_watch"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1314 @@
+{
+ "package": "com.instagram.android",
+ "screen": [
+  1440,
+  3088
+ ],
+ "savedAt": "text-free fixture from uiautomator",
+ "root": {
+  "cls": "android.widget.FrameLayout",
+  "b": [
+   0,
+   0,
+   1440,
+   3088
+  ],
+  "v": true,
+  "kids": [
+   {
+    "cls": "android.widget.LinearLayout",
+    "b": [
+     0,
+     0,
+     1440,
+     3088
+    ],
+    "v": true,
+    "kids": [
+     {
+      "cls": "android.widget.FrameLayout",
+      "b": [
+       0,
+       0,
+       1440,
+       3088
+      ],
+      "v": true,
+      "kids": [
+       {
+        "cls": "android.widget.LinearLayout",
+        "b": [
+         0,
+         0,
+         1440,
+         3088
+        ],
+        "v": true,
+        "id": "com.instagram.android:id/action_bar_root",
+        "kids": [
+         {
+          "cls": "android.widget.FrameLayout",
+          "b": [
+           0,
+           0,
+           1440,
+           3088
+          ],
+          "v": true,
+          "id": "android:id/content",
+          "kids": [
+           {
+            "cls": "android.widget.FrameLayout",
+            "b": [
+             0,
+             0,
+             1440,
+             3088
+            ],
+            "v": true,
+            "kids": [
+             {
+              "cls": "android.widget.FrameLayout",
+              "b": [
+               0,
+               0,
+               1440,
+               3088
+              ],
+              "v": true,
+              "id": "com.instagram.android:id/swipe_navigation_container",
+              "kids": [
+               {
+                "cls": "android.view.ViewGroup",
+                "b": [
+                 0,
+                 0,
+                 1440,
+                 3088
+                ],
+                "v": true,
+                "id": "com.instagram.android:id/layout_container_center_right_coordinator_layout",
+                "kids": [
+                 {
+                  "cls": "android.widget.FrameLayout",
+                  "b": [
+                   0,
+                   125,
+                   1440,
+                   3088
+                  ],
+                  "v": true,
+                  "id": "com.instagram.android:id/layout_container_right"
+                 },
+                 {
+                  "cls": "android.widget.FrameLayout",
+                  "b": [
+                   0,
+                   125,
+                   1440,
+                   3088
+                  ],
+                  "v": true,
+                  "id": "com.instagram.android:id/activity_and_camera_shared_views_main_container"
+                 },
+                 {
+                  "cls": "android.view.ViewGroup",
+                  "b": [
+                   0,
+                   125,
+                   1440,
+                   3088
+                  ],
+                  "v": true,
+                  "id": "com.instagram.android:id/layout_container_main_panel",
+                  "kids": [
+                   {
+                    "cls": "android.widget.FrameLayout",
+                    "b": [
+                     0,
+                     125,
+                     1440,
+                     3088
+                    ],
+                    "v": true,
+                    "id": "com.instagram.android:id/layout_container_main_wrapper",
+                    "kids": [
+                     {
+                      "cls": "android.widget.FrameLayout",
+                      "b": [
+                       0,
+                       125,
+                       1440,
+                       3088
+                      ],
+                      "v": true,
+                      "id": "com.instagram.android:id/layout_container_main"
+                     },
+                     {
+                      "cls": "androidx.viewpager.widget.ViewPager",
+                      "b": [
+                       0,
+                       125,
+                       1440,
+                       3088
+                      ],
+                      "v": true,
+                      "id": "com.instagram.android:id/swipeable_tab_view_pager",
+                      "s": true,
+                      "kids": [
+                       {
+                        "cls": "androidx.recyclerview.widget.RecyclerView",
+                        "b": [
+                         0,
+                         125,
+                         1440,
+                         3088
+                        ],
+                        "v": true,
+                        "id": "com.instagram.android:id/swipeable_nav_view_pager_inner_recycler_view",
+                        "s": true,
+                        "kids": [
+                         {
+                          "cls": "android.widget.FrameLayout",
+                          "b": [
+                           0,
+                           125,
+                           1440,
+                           3088
+                          ],
+                          "v": true,
+                          "kids": [
+                           {
+                            "cls": "android.widget.FrameLayout",
+                            "b": [
+                             0,
+                             125,
+                             1440,
+                             3088
+                            ],
+                            "v": true,
+                            "id": "com.instagram.android:id/layout_container_swipeable",
+                            "kids": [
+                             {
+                              "cls": "android.widget.FrameLayout",
+                              "b": [
+                               0,
+                               125,
+                               1440,
+                               3088
+                              ],
+                              "v": true,
+                              "id": "com.instagram.android:id/layout_recyclerview_parent_container",
+                              "kids": [
+                               {
+                                "cls": "android.widget.FrameLayout",
+                                "b": [
+                                 0,
+                                 125,
+                                 1440,
+                                 3088
+                                ],
+                                "v": true,
+                                "id": "com.instagram.android:id/refreshable_container",
+                                "kids": [
+                                 {
+                                  "cls": "androidx.recyclerview.widget.RecyclerView",
+                                  "b": [
+                                   0,
+                                   125,
+                                   1440,
+                                   3088
+                                  ],
+                                  "v": true,
+                                  "id": "com.instagram.android:id/recycler_view",
+                                  "s": true,
+                                  "kids": [
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     0,
+                                     350,
+                                     479,
+                                     988
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       0,
+                                       350,
+                                       479,
+                                       988
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       0,
+                                       884,
+                                       479,
+                                       988
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         28,
+                                         915,
+                                         70,
+                                         957
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         84,
+                                         912,
+                                         190,
+                                         960
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     480,
+                                     350,
+                                     959,
+                                     988
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       480,
+                                       350,
+                                       959,
+                                       988
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       480,
+                                       884,
+                                       959,
+                                       988
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         508,
+                                         915,
+                                         550,
+                                         957
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         564,
+                                         912,
+                                         614,
+                                         960
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     960,
+                                     350,
+                                     1439,
+                                     988
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.view.TextureView",
+                                      "b": [
+                                       960,
+                                       350,
+                                       1439,
+                                       988
+                                      ],
+                                      "v": true
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       960,
+                                       884,
+                                       1439,
+                                       988
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         988,
+                                         915,
+                                         1030,
+                                         957
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         1044,
+                                         912,
+                                         1123,
+                                         960
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     0,
+                                     989,
+                                     479,
+                                     1627
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.view.TextureView",
+                                      "b": [
+                                       0,
+                                       989,
+                                       479,
+                                       1627
+                                      ],
+                                      "v": true
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       0,
+                                       1523,
+                                       479,
+                                       1627
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         28,
+                                         1554,
+                                         70,
+                                         1596
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         84,
+                                         1551,
+                                         173,
+                                         1599
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     480,
+                                     989,
+                                     959,
+                                     1627
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       480,
+                                       989,
+                                       959,
+                                       1627
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       480,
+                                       1523,
+                                       959,
+                                       1627
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         508,
+                                         1554,
+                                         550,
+                                         1596
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         564,
+                                         1551,
+                                         620,
+                                         1599
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     960,
+                                     989,
+                                     1439,
+                                     1627
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       960,
+                                       989,
+                                       1439,
+                                       1627
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       960,
+                                       1523,
+                                       1439,
+                                       1627
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         988,
+                                         1554,
+                                         1030,
+                                         1596
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         1044,
+                                         1551,
+                                         1150,
+                                         1599
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     0,
+                                     1628,
+                                     479,
+                                     2266
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       0,
+                                       1628,
+                                       479,
+                                       2266
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       0,
+                                       2162,
+                                       479,
+                                       2266
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         28,
+                                         2193,
+                                         70,
+                                         2235
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         84,
+                                         2190,
+                                         176,
+                                         2238
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     480,
+                                     1628,
+                                     959,
+                                     2266
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       480,
+                                       1628,
+                                       959,
+                                       2266
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       480,
+                                       2162,
+                                       959,
+                                       2266
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         508,
+                                         2193,
+                                         550,
+                                         2235
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         564,
+                                         2190,
+                                         676,
+                                         2238
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     960,
+                                     1628,
+                                     1439,
+                                     2266
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       960,
+                                       1628,
+                                       1439,
+                                       2266
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_preview"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       960,
+                                       2162,
+                                       1439,
+                                       2266
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         988,
+                                         2193,
+                                         1030,
+                                         2235
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         1044,
+                                         2190,
+                                         1130,
+                                         2238
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     0,
+                                     2267,
+                                     479,
+                                     2905
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       0,
+                                       2267,
+                                       479,
+                                       2905
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_preview"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       0,
+                                       2801,
+                                       479,
+                                       2905
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         28,
+                                         2832,
+                                         70,
+                                         2874
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         84,
+                                         2829,
+                                         173,
+                                         2877
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     480,
+                                     2267,
+                                     959,
+                                     2905
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       480,
+                                       2267,
+                                       959,
+                                       2905
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       480,
+                                       2801,
+                                       959,
+                                       2905
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         508,
+                                         2832,
+                                         550,
+                                         2874
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         564,
+                                         2829,
+                                         668,
+                                         2877
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     960,
+                                     2267,
+                                     1439,
+                                     2905
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       960,
+                                       2267,
+                                       1439,
+                                       2905
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     },
+                                     {
+                                      "cls": "android.view.ViewGroup",
+                                      "b": [
+                                       960,
+                                       2801,
+                                       1439,
+                                       2905
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/play_count_container",
+                                      "kids": [
+                                       {
+                                        "cls": "android.widget.ImageView",
+                                        "b": [
+                                         988,
+                                         2832,
+                                         1030,
+                                         2874
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/play_count_logo"
+                                       },
+                                       {
+                                        "cls": "android.widget.TextView",
+                                        "b": [
+                                         1044,
+                                         2829,
+                                         1134,
+                                         2877
+                                        ],
+                                        "v": true,
+                                        "id": "com.instagram.android:id/preview_clip_play_count"
+                                       }
+                                      ]
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     0,
+                                     2906,
+                                     479,
+                                     3088
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       0,
+                                       2906,
+                                       479,
+                                       3088
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     480,
+                                     2906,
+                                     959,
+                                     3088
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/grid_card_layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       480,
+                                       2906,
+                                       959,
+                                       3088
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_button"
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     960,
+                                     2906,
+                                     1439,
+                                     3088
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/layout_container",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.ImageView",
+                                      "b": [
+                                       960,
+                                       2906,
+                                       1439,
+                                       3088
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/image_preview"
+                                     }
+                                    ]
+                                   }
+                                  ]
+                                 }
+                                ]
+                               },
+                               {
+                                "cls": "android.widget.FrameLayout",
+                                "b": [
+                                 0,
+                                 125,
+                                 1440,
+                                 321
+                                ],
+                                "v": true,
+                                "id": "com.instagram.android:id/explore_action_bar",
+                                "kids": [
+                                 {
+                                  "cls": "android.view.ViewGroup",
+                                  "b": [
+                                   42,
+                                   142,
+                                   1398,
+                                   296
+                                  ],
+                                  "v": true,
+                                  "id": "com.instagram.android:id/explore_action_bar_container",
+                                  "kids": [
+                                   {
+                                    "cls": "android.widget.FrameLayout",
+                                    "b": [
+                                     42,
+                                     142,
+                                     1272,
+                                     296
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/action_bar_search_hints_text_layout",
+                                    "kids": [
+                                     {
+                                      "cls": "android.widget.Button",
+                                      "b": [
+                                       42,
+                                       142,
+                                       1272,
+                                       296
+                                      ],
+                                      "v": true,
+                                      "id": "com.instagram.android:id/action_bar_search_edit_text"
+                                     },
+                                     {
+                                      "cls": "android.widget.TextView",
+                                      "b": [
+                                       42,
+                                       142,
+                                       1272,
+                                       296
+                                      ],
+                                      "v": true
+                                     }
+                                    ]
+                                   },
+                                   {
+                                    "cls": "android.widget.ImageView",
+                                    "b": [
+                                     1314,
+                                     177,
+                                     1398,
+                                     261
+                                    ],
+                                    "v": true,
+                                    "id": "com.instagram.android:id/explore_action_bar_secondary_button_stub"
+                                   }
+                                  ]
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     },
+                     {
+                      "cls": "android.widget.LinearLayout",
+                      "b": [
+                       0,
+                       2724,
+                       1440,
+                       3088
+                      ],
+                      "v": true,
+                      "id": "com.instagram.android:id/tab_bar",
+                      "kids": [
+                       {
+                        "cls": "android.widget.FrameLayout",
+                        "b": [
+                         70,
+                         2752,
+                         330,
+                         2920
+                        ],
+                        "v": true,
+                        "id": "com.instagram.android:id/feed_tab",
+                        "kids": [
+                         {
+                          "cls": "android.widget.ImageView",
+                          "b": [
+                           158,
+                           2794,
+                           242,
+                           2878
+                          ],
+                          "v": true,
+                          "id": "com.instagram.android:id/tab_icon"
+                         }
+                        ]
+                       },
+                       {
+                        "cls": "android.widget.FrameLayout",
+                        "b": [
+                         330,
+                         2752,
+                         590,
+                         2920
+                        ],
+                        "v": true,
+                        "id": "com.instagram.android:id/clips_tab",
+                        "kids": [
+                         {
+                          "cls": "android.widget.ImageView",
+                          "b": [
+                           418,
+                           2794,
+                           502,
+                           2878
+                          ],
+                          "v": true,
+                          "id": "com.instagram.android:id/tab_icon"
+                         }
+                        ]
+                       },
+                       {
+                        "cls": "android.widget.FrameLayout",
+                        "b": [
+                         590,
+                         2752,
+                         850,
+                         2920
+                        ],
+                        "v": true,
+                        "id": "com.instagram.android:id/direct_tab",
+                        "kids": [
+                         {
+                          "cls": "android.widget.ImageView",
+                          "b": [
+                           678,
+                           2794,
+                           762,
+                           2878
+                          ],
+                          "v": true,
+                          "id": "com.instagram.android:id/tab_icon"
+                         }
+                        ]
+                       },
+                       {
+                        "cls": "android.widget.FrameLayout",
+                        "b": [
+                         850,
+                         2752,
+                         1110,
+                         2920
+                        ],
+                        "v": true,
+                        "id": "com.instagram.android:id/search_tab",
+                        "sel": true,
+                        "kids": [
+                         {
+                          "cls": "android.widget.ImageView",
+                          "b": [
+                           938,
+                           2794,
+                           1022,
+                           2878
+                          ],
+                          "v": true,
+                          "id": "com.instagram.android:id/tab_icon",
+                          "sel": true
+                         }
+                        ]
+                       },
+                       {
+                        "cls": "android.widget.FrameLayout",
+                        "b": [
+                         1110,
+                         2752,
+                         1370,
+                         2920
+                        ],
+                        "v": true,
+                        "id": "com.instagram.android:id/profile_tab",
+                        "kids": [
+                         {
+                          "cls": "android.view.ViewGroup",
+                          "b": [
+                           1110,
+                           2752,
+                           1370,
+                           2920
+                          ],
+                          "v": true,
+                          "id": "com.instagram.android:id/wrapper",
+                          "kids": [
+                           {
+                            "cls": "android.widget.FrameLayout",
+                            "b": [
+                             1188,
+                             2784,
+                             1293,
+                             2889
+                            ],
+                            "v": true,
+                            "id": "com.instagram.android:id/container",
+                            "kids": [
+                             {
+                              "cls": "android.widget.ImageView",
+                              "b": [
+                               1188,
+                               2784,
+                               1293,
+                               2889
+                              ],
+                              "v": true,
+                              "id": "com.instagram.android:id/tab_avatar"
+                             }
+                            ]
+                           },
+                           {
+                            "cls": "android.view.View",
+                            "b": [
+                             1265,
+                             2854,
+                             1300,
+                             2889
+                            ],
+                            "v": true,
+                            "id": "com.instagram.android:id/led_badge"
+                           }
+                          ]
+                         }
+                        ]
+                       }
+                      ]
+                     },
+                     {
+                      "cls": "android.view.View",
+                      "b": [
+                       0,
+                       2836,
+                       1440,
+                       3088
+                      ],
+                      "v": true,
+                      "id": "com.instagram.android:id/floating_tab_bar_nav_bar_gradient"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "cls": "android.widget.FrameLayout",
+                "b": [
+                 0,
+                 125,
+                 1440,
+                 3088
+                ],
+                "v": true,
+                "id": "com.instagram.android:id/bottom_sheet_camera_container"
+               }
+              ]
+             },
+             {
+              "cls": "android.widget.FrameLayout",
+              "b": [
+               0,
+               0,
+               1440,
+               3088
+              ],
+              "v": true,
+              "id": "com.instagram.android:id/overlay_layout_container"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,541 @@
+{
+ "package": "com.google.android.youtube",
+ "screen": [
+  1080,
+  2400
+ ],
+ "savedAt": "anonymized frame 2",
+ "root": {
+  "cls": "android.widget.FrameLayout",
+  "b": [
+   0,
+   0,
+   1080,
+   2400
+  ],
+  "v": true,
+  "kids": [
+   {
+    "id": "com.google.android.youtube:id/more_drawer_container",
+    "cls": "androidx.drawerlayout.widget.DrawerLayout",
+    "b": [
+     0,
+     0,
+     1080,
+     2400
+    ],
+    "v": true,
+    "kids": [
+     {
+      "id": "com.google.android.youtube:id/slim_status_bar_player_container",
+      "cls": "android.widget.FrameLayout",
+      "b": [
+       0,
+       0,
+       1080,
+       2400
+      ],
+      "v": true,
+      "kids": [
+       {
+        "id": "com.google.android.youtube:id/accessibility_layer_container",
+        "cls": "android.widget.FrameLayout",
+        "b": [
+         0,
+         0,
+         1080,
+         2400
+        ],
+        "v": true,
+        "kids": [
+         {
+          "id": "com.google.android.youtube:id/watch_while_layout_coordinator_layout",
+          "cls": "android.widget.ScrollView",
+          "b": [
+           0,
+           0,
+           1080,
+           2400
+          ],
+          "v": true,
+          "kids": [
+           {
+            "id": "com.google.android.youtube:id/nerd_stats_container",
+            "cls": "android.widget.FrameLayout",
+            "b": [
+             0,
+             63,
+             1080,
+             2211
+            ],
+            "v": true
+           },
+           {
+            "id": "com.google.android.youtube:id/reel_recycler",
+            "cls": "android.support.v7.widget.RecyclerView",
+            "b": [
+             0,
+             63,
+             1080,
+             2211
+            ],
+            "v": true,
+            "kids": [
+             {
+              "id": "com.google.android.youtube:id/reel_player_page_container",
+              "cls": "android.widget.FrameLayout",
+              "b": [
+               0,
+               63,
+               1080,
+               2211
+              ],
+              "v": true,
+              "kids": [
+               {
+                "cls": "android.view.ViewGroup",
+                "b": [
+                 0,
+                 63,
+                 1080,
+                 2211
+                ],
+                "v": true,
+                "kids": [
+                 {
+                  "cls": "android.view.ViewGroup",
+                  "b": [
+                   0,
+                   63,
+                   1080,
+                   2042
+                  ],
+                  "v": true,
+                  "desc": "t023",
+                  "kids": [
+                   {
+                    "cls": "android.view.ViewGroup",
+                    "b": [
+                     0,
+                     1527,
+                     1080,
+                     2042
+                    ],
+                    "v": true,
+                    "kids": [
+                     {
+                      "cls": "android.view.ViewGroup",
+                      "b": [
+                       0,
+                       1601,
+                       1080,
+                       2000
+                      ],
+                      "v": true,
+                      "kids": [
+                       {
+                        "cls": "android.view.ViewGroup",
+                        "b": [
+                         42,
+                         1633,
+                         912,
+                         1842
+                        ],
+                        "v": true,
+                        "desc": "t024",
+                        "kids": [
+                         {
+                          "cls": "android.view.ViewGroup",
+                          "b": [
+                           42,
+                           1665,
+                           912,
+                           1759
+                          ],
+                          "v": true,
+                          "desc": "t024"
+                         },
+                         {
+                          "cls": "android.view.ViewGroup",
+                          "b": [
+                           42,
+                           1791,
+                           912,
+                           1842
+                          ],
+                          "v": true,
+                          "text": "t025",
+                          "desc": "t025"
+                         }
+                        ]
+                       },
+                       {
+                        "cls": "android.view.ViewGroup",
+                        "b": [
+                         42,
+                         1874,
+                         912,
+                         2000
+                        ],
+                        "v": true,
+                        "kids": [
+                         {
+                          "cls": "android.widget.Button",
+                          "b": [
+                           42,
+                           1874,
+                           912,
+                           2000
+                          ],
+                          "v": false,
+                          "desc": "t026"
+                         },
+                         {
+                          "cls": "android.widget.Button",
+                          "b": [
+                           42,
+                           1874,
+                           912,
+                           2000
+                          ],
+                          "v": true,
+                          "desc": "t026"
+                         }
+                        ]
+                       }
+                      ]
+                     }
+                    ]
+                   },
+                   {
+                    "cls": "android.view.ViewGroup",
+                    "b": [
+                     914,
+                     1137,
+                     1080,
+                     1769
+                    ],
+                    "v": true,
+                    "kids": [
+                     {
+                      "cls": "android.widget.RadioButton",
+                      "b": [
+                       914,
+                       1137,
+                       1080,
+                       1295
+                      ],
+                      "v": true,
+                      "desc": "t027"
+                     },
+                     {
+                      "cls": "android.widget.Button",
+                      "b": [
+                       914,
+                       1295,
+                       1080,
+                       1453
+                      ],
+                      "v": true,
+                      "desc": "t028"
+                     },
+                     {
+                      "cls": "android.widget.RadioButton",
+                      "b": [
+                       914,
+                       1453,
+                       1080,
+                       1611
+                      ],
+                      "v": true,
+                      "desc": "t003"
+                     },
+                     {
+                      "cls": "android.widget.Button",
+                      "b": [
+                       914,
+                       1611,
+                       1080,
+                       1769
+                      ],
+                      "v": true,
+                      "desc": "t004"
+                     }
+                    ]
+                   },
+                   {
+                    "cls": "android.view.ViewGroup",
+                    "b": [
+                     961,
+                     1779,
+                     1035,
+                     1853
+                    ],
+                    "v": true,
+                    "kids": [
+                     {
+                      "cls": "android.widget.Button",
+                      "b": [
+                       961,
+                       1779,
+                       1035,
+                       1853
+                      ],
+                      "v": true,
+                      "desc": "t029"
+                     }
+                    ]
+                   },
+                   {
+                    "cls": "android.view.ViewGroup",
+                    "b": [
+                     914,
+                     1862,
+                     1080,
+                     2031
+                    ],
+                    "v": true,
+                    "kids": [
+                     {
+                      "cls": "android.widget.Button",
+                      "b": [
+                       914,
+                       1862,
+                       1080,
+                       2031
+                      ],
+                      "v": true,
+                      "desc": "t015"
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "cls": "android.view.ViewGroup",
+                  "b": [
+                   0,
+                   2042,
+                   1080,
+                   2211
+                  ],
+                  "v": true,
+                  "kids": [
+                   {
+                    "cls": "android.widget.Button",
+                    "b": [
+                     42,
+                     2077,
+                     530,
+                     2179
+                    ],
+                    "v": true,
+                    "desc": "t030",
+                    "kids": [
+                     {
+                      "cls": "android.view.ViewGroup",
+                      "b": [
+                       202,
+                       2080,
+                       437,
+                       2176
+                      ],
+                      "v": true,
+                      "text": "t031",
+                      "desc": "t031"
+                     }
+                    ]
+                   },
+                   {
+                    "cls": "android.widget.Button",
+                    "b": [
+                     551,
+                     2077,
+                     1038,
+                     2179
+                    ],
+                    "v": true,
+                    "desc": "t032",
+                    "kids": [
+                     {
+                      "cls": "android.view.ViewGroup",
+                      "b": [
+                       745,
+                       2080,
+                       913,
+                       2176
+                      ],
+                      "v": true,
+                      "text": "t033",
+                      "desc": "t033"
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "com.google.android.youtube:id/pivot_bar",
+          "cls": "android.widget.HorizontalScrollView",
+          "b": [
+           0,
+           2211,
+           1080,
+           2400
+          ],
+          "v": true,
+          "kids": [
+           {
+            "cls": "android.widget.LinearLayout",
+            "b": [
+             0,
+             2211,
+             1080,
+             2337
+            ],
+            "v": true,
+            "kids": [
+             {
+              "cls": "android.widget.Button",
+              "b": [
+               0,
+               2211,
+               270,
+               2337
+              ],
+              "v": true,
+              "desc": "t018",
+              "kids": [
+               {
+                "id": "com.google.android.youtube:id/text",
+                "cls": "android.widget.TextView",
+                "b": [
+                 97,
+                 2293,
+                 174,
+                 2323
+                ],
+                "v": true,
+                "text": "t018"
+               }
+              ]
+             },
+             {
+              "cls": "android.widget.Button",
+              "b": [
+               270,
+               2211,
+               540,
+               2337
+              ],
+              "v": true,
+              "desc": "t019",
+              "kids": [
+               {
+                "id": "com.google.android.youtube:id/text",
+                "cls": "android.widget.TextView",
+                "b": [
+                 364,
+                 2293,
+                 446,
+                 2323
+                ],
+                "v": true,
+                "text": "t019"
+               }
+              ]
+             },
+             {
+              "cls": "android.widget.Button",
+              "b": [
+               540,
+               2211,
+               810,
+               2337
+              ],
+              "v": true,
+              "desc": "t020",
+              "kids": [
+               {
+                "id": "com.google.android.youtube:id/text",
+                "cls": "android.widget.TextView",
+                "b": [
+                 593,
+                 2293,
+                 757,
+                 2323
+                ],
+                "v": true,
+                "text": "t020"
+               }
+              ]
+             },
+             {
+              "cls": "android.widget.Button",
+              "b": [
+               810,
+               2211,
+               1080,
+               2337
+              ],
+              "v": true,
+              "desc": "t021",
+              "kids": [
+               {
+                "id": "com.google.android.youtube:id/text",
+                "cls": "android.widget.TextView",
+                "b": [
+                 920,
+                 2293,
+                 971,
+                 2323
+                ],
+                "v": true,
+                "text": "t021"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "com.google.android.youtube:id/reel_time_bar",
+    "cls": "android.view.ViewGroup",
+    "b": [
+     0,
+     0,
+     1080,
+     2400
+    ],
+    "v": true,
+    "kids": [
+     {
+      "cls": "android.widget.SeekBar",
+      "b": [
+       0,
+       2147,
+       1080,
+       2273
+      ],
+      "v": true,
+      "desc": "t034"
+     }
+    ]
+   }
+  ]
+ }
+}
