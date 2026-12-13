@@ -79,7 +79,7 @@ Common ways around blockers, with the best counter for each:
 | 2 | **Raise a limit or switch blocking off** instantly | − / + buttons and the switch, any time (Beast Mode only locks after the limit is used) | 🔴 High | Loosening applies tomorrow, tightening applies now (the Allcott design) |
 | 3 | **Switch off the accessibility service or force-stop Unrot** | Settings → Accessibility, or App info → Force stop (Android 17 then turns the service off) | 🔴 High | Detect the gap: alert and show "Unrot was off for 2 h". Beast Mode: block those settings pages |
 | 4 | **Change the date or time** | Set the clock forward: a new day with fresh limits and a new weekly break. Set it back: a 5-minute break lasts hours | 🔴 High | Track elapsed time (`elapsedRealtime`) and detect clock jumps |
-| 5 | **Other apps and browsers** | Instagram Lite, Facebook Reels, Snapchat Spotlight, TikTok, instagram.com/reels or youtube.com/shorts in Chrome, ReVanced | 🔴 High | Add packages (Lite apps first), then browsers |
+| 5 | **Other apps and browsers** | Instagram Lite, Facebook Reels, Snapchat Spotlight, instagram.com/reels or youtube.com/shorts in Chrome, ReVanced. (TikTok now has a whole-app timer.) | 🔴 High | Add packages once their view IDs are verified ([not covered yet](#5-not-covered-yet)), then browsers |
 | 6 | **Picture-in-picture** | Press Home on a blocked Short; it keeps playing | 🟠 Medium | Treat a PiP window as the same surface |
 | 7 | **Silent breakage** | An Instagram update renames views, or a battery saver kills the service. Counting stops and nobody notices | 🟠 Medium | A "protection health" check; warn when the feed hasn't been seen for a while |
 | 8 | **Re-entry right after a block** | Leave and come back straight away | 🟡 Low | A cooldown after a block |
@@ -95,7 +95,8 @@ Common ways around blockers, with the best counter for each:
 | **Next** | **Stopping cues in the feed**: a soft card every 20 reels ("20 reels. Keep going?") | Rixen and Zhang; Meinhardt (explicit beats gradual) | S |
 | **Next** | **Cooldown** after a block or a long session (e.g. 30 min) | Meinhardt (13.7% came back within 5 min) | S |
 | **Next** | **Protection check**: alert when the service is off, log "off" gaps, guide battery settings | Unpluq and AppBlock docs; silent failure is why people quit | M |
-| **Next** | Cover **Instagram Lite, Facebook Reels, TikTok** | Allcott (use moves to other apps); BrainPal | M |
+| **Done** | Cover **TikTok**: one whole-app timer for both of its packages, no view IDs needed | Allcott (about 12 min/day moved to other apps); BrainPal | M |
+| **Next** | Cover **Instagram Lite, Facebook Reels** once their view IDs are verified ([not covered yet](#5-not-covered-yet)) | Allcott (use moves to other apps); BrainPal | M |
 | **Next** | **Setup checklist**: grayscale, notifications off, bedtime cutoff | Olson (−57 min/day), Zimmermann & Sobolev, He (sleep) | S |
 | **Later** | **Friends and squads**, partner-held unlock code | NUGU (d=0.99); one sec and Clearspace partner features | L |
 | **Later** | Beast Mode guards: block Unrot's App-info and Accessibility pages, Device Admin against uninstalling | AppBlock, Freedom (Google Play rules apply) | M |
@@ -105,3 +106,21 @@ Common ways around blockers, with the best counter for each:
 keep apps they value, and in Castelo et al. 2025 ([doi](https://doi.org/10.1093/pnasnexus/pgaf017))
 only 25.5% complied with a full mobile-internet block. Also keep the scarce emergency break
 (Lock n' LoL) and Beast Mode staying opt-in (GoalKeeper).
+
+## 5. Not covered yet
+
+Unrot listens only to the packages in `detector_config.xml`: Instagram (`com.instagram.android`),
+YouTube (`com.google.android.youtube`) and TikTok (`com.zhiliaoapp.musically` and
+`com.ss.android.ugc.trill`). TikTok's whole UI is a short-video feed, so it has one timer for the
+whole app (15 minutes a day by default, shared by both packages) instead of a reel count; that
+needs no view IDs. Covering more apps matters because use moves: in Allcott et al. 2022 about
+12 min/day moved to other apps, and BrainPal counts the Lite apps too.
+
+| App | Why it isn't covered | What adding it takes |
+|---|---|---|
+| Instagram Lite | No verified view IDs for its reels feed or tabs, so Unrot can't tell Reels from Messages. Timing the whole app would block Messages too. | A text-free dump of its Reels and Home screens from a real phone (`uiautomator dump`, then `tools/uiautomator_to_fixture.py`); feed and tab IDs in `parser_ids.json`; the package in `detector_config.xml` and the privacy copy; a replay test. |
+| Facebook Reels | Same: no verified view IDs. Reels is one part of the Facebook app, so a whole-app timer would block all of Facebook. | Same as Instagram Lite. |
+
+Also not covered: Snapchat Spotlight, browsers (instagram.com/reels, youtube.com/shorts) and modded
+clients such as ReVanced (loophole 5). TikTok's timer is unit-tested but not yet tried on a phone
+([test log](testing.md)).

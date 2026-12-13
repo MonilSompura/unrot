@@ -2,8 +2,10 @@
 
 Unrot runs an Accessibility service, so trust matters. What it promises:
 - **No internet permission:** nothing can leave the phone.
-- It only listens to Instagram and YouTube (`detector_config.xml`). It keeps counts, settings and
-  seconds used, and never stores messages or video content.
+- It only listens to Instagram, YouTube and TikTok: exactly the packages `com.instagram.android`,
+  `com.google.android.youtube`, `com.zhiliaoapp.musically` and `com.ss.android.ugc.trill`
+  (`detector_config.xml`). It keeps counts, settings and seconds used, and never stores messages
+  or video content.
 - Screen dumps are saved only when you hold the floating counter. They stay in the app's private
   storage until you delete them or share them yourself.
 

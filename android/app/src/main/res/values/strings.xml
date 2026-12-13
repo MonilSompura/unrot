@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">Unrot</string>
     <string name="service_label">Unrot reel counter</string>
-    <string name="detector_disclosure">Unrot counts the Reels and Shorts you scroll in Instagram and YouTube, and can block them when your daily reel budget is used up. It only looks at those two apps, only keeps counts on this phone, and never reads your messages or sends screen content anywhere.</string>
+    <string name="detector_disclosure">Unrot counts the Reels and Shorts you scroll in Instagram and YouTube, times Instagram Home, Explore and TikTok, and can block each one when its daily limit is used up. It only looks at Instagram, YouTube and TikTok (packages com.instagram.android, com.google.android.youtube, com.zhiliaoapp.musically and com.ss.android.ugc.trill), only keeps counts and times on this phone, and never reads your messages or sends screen content anywhere.</string>
 </resources>

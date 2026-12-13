@@ -65,7 +65,7 @@ fun HomeScreen() {
     val breaks by Store.breaks.collectAsStateWithLifecycle()
     val debug by Store.debug.collectAsStateWithLifecycle()
     val rules = remember { loadRules(context) }
-    val labels = remember(rules) { rules.associate { it.pkg to it.label } }
+    val labels = remember(rules) { rules.filter { it.countsReels }.associate { it.pkg to it.label } }
     val timedTabs = remember(rules) { rules.flatMap { it.timedTabs } }
     var detectorEnabled by remember { mutableStateOf(SystemActions.isDetectorEnabled(context)) }
     var dumps by remember { mutableStateOf(SystemActions.listDumps(context)) }
@@ -218,7 +218,7 @@ private fun LimitsSection(settings: AppSettings, today: Today, breaks: BreakStat
         Hairline()
         StepperRow(
             title = tab.label,
-            subtitle = "Minutes a day. Only this tab is blocked when it runs out.",
+            subtitle = if (tab.wholeApp) "Minutes a day. All of ${tab.label} is blocked when it runs out." else "Minutes a day. Only this tab is blocked when it runs out.",
             value = if (limit > 0) "$limit min" else "Off",
             onMinus = { setLimit(tab, limit - Budget.TIME_STEP_MINUTES) },
             onPlus = { setLimit(tab, limit + Budget.TIME_STEP_MINUTES) },
@@ -267,7 +267,7 @@ private fun PhoneSection(context: Context, settings: AppSettings) {
     SwitchRow(
         "Floating counter",
         settings.bubbleEnabled,
-        subtitle = "Shows reels, or the time left on Home and Explore, over Instagram and YouTube. Tap it to see all your limits.",
+        subtitle = "Shows reels over Instagram and YouTube, and the time left on Home, Explore and TikTok. Tap it to see all your limits.",
     ) { on -> Store.updateSettings { it.copy(bubbleEnabled = on) } }
     Hairline()
     LinkRow("Keep Unrot running", "Set battery use to Unrestricted so the phone doesn't stop it.") {
@@ -342,12 +342,12 @@ private fun SetupSheet(context: Context, onDismiss: () -> Unit) {
             Text("Turn on reel counting", style = MaterialTheme.typography.headlineSmall)
             Text(
                 "Unrot uses Android's Accessibility feature to count the Reels and Shorts you scroll, " +
-                    "and to block them when your budget is used.",
+                    "to time Instagram Home, Explore and TikTok, and to block each one when its limit is used.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.inkSecondary,
             )
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Promise("Only looks at Instagram and YouTube")
+                Promise("Only looks at Instagram, YouTube and TikTok")
                 Promise("Keeps counts on this phone. No internet access.")
                 Promise("Never reads messages or saves what's in videos")
             }

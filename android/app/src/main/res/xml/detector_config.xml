@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- packageNames must match assets/parser_ids.json (a unit test checks this). -->
+<!-- packageNames must list every package in assets/parser_ids.json, otherPackages included, and the
+     privacy copy must name them all (ConfigConsistencyTest checks both). -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeViewScrolled|typeWindowStateChanged|typeWindowContentChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
@@ -7,5 +8,5 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/detector_disclosure"
     android:notificationTimeout="200"
-    android:packageNames="com.instagram.android,com.google.android.youtube"
+    android:packageNames="com.instagram.android,com.google.android.youtube,com.zhiliaoapp.musically,com.ss.android.ugc.trill"
     android:settingsActivity="app.unrot.ui.MainActivity" />

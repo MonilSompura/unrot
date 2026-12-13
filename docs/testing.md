@@ -48,3 +48,9 @@ Known gaps:
   checks on Home, 32 on Explore and 18 on screens with no limit.
 - With reels at 30/30, Reels was blocked while Home and Explore stayed open: each limit blocks
   only its own surface.
+
+## TikTok (2026-12-14)
+Not tried on a phone or the emulator yet. Unit tests cover the config (both packages share one
+15-minute limit) and the whole-app surface (no tab bar is kept free). Still to check on a device: the
+timer runs only while TikTok is on screen with the screen on, the block covers the whole screen,
+**Go back** goes to the home screen, and the overlays disappear after leaving TikTok.
