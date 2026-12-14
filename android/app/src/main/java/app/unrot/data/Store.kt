@@ -70,6 +70,7 @@ object Store {
         TrustedTime.init(context)
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         _consented.value = prefs.getBoolean("consentGiven", false)
+        loadInstead()
         _settings.value = AppSettings(
             budget = prefs.getInt("budget", 30),
             blockEnabled = prefs.getBoolean("blockEnabled", true),
@@ -209,6 +210,65 @@ object Store {
         all.filterKeys { it.startsWith(prefix) }
             .mapNotNull { (key, value) -> (value as? Int)?.let { key.removePrefix(prefix) to it } }
             .toMap()
+
+    // ---- doing something instead (shared by the "instead" features) ----
+
+    private val _plan = MutableStateFlow(InsteadPlan())
+    /** The if-then plan shown at the urge. */
+    val plan: StateFlow<InsteadPlan> = _plan.asStateFlow()
+
+    private val _contact = MutableStateFlow<Contact?>(null)
+    /** The person the reach-out option messages. */
+    val contact: StateFlow<Contact?> = _contact.asStateFlow()
+
+    private val _insteadToday = MutableStateFlow(InsteadDay("", emptyMap(), 0))
+    /** What was done instead today (refreshed on every record). */
+    val insteadToday: StateFlow<InsteadDay> = _insteadToday.asStateFlow()
+
+    @Synchronized
+    fun loadInstead() {
+        _plan.value = InsteadPlan(prefs.getString("planIdea", "walk") ?: "walk", prefs.getString("planCustom", null))
+        val name = prefs.getString("contactName", null)
+        val phone = prefs.getString("contactPhone", null)
+        _contact.value = if (name != null && phone != null) Contact(name, phone) else null
+        refreshInstead()
+    }
+
+    @Synchronized
+    fun setPlan(plan: InsteadPlan) {
+        prefs.edit().putString("planIdea", plan.ideaId).putString("planCustom", plan.custom).apply()
+        _plan.value = plan
+    }
+
+    @Synchronized
+    fun setContact(contact: Contact?) {
+        prefs.edit().putString("contactName", contact?.name).putString("contactPhone", contact?.phone).apply()
+        _contact.value = contact
+    }
+
+    /** Records that [ideaId] was done instead of scrolling, for about [minutes] minutes. */
+    @Synchronized
+    fun recordInstead(ideaId: String, minutes: Int): InsteadDay {
+        val date = TrustedTime.today().toString()
+        val countKey = InsteadKeys.countKey(date, ideaId)
+        val minutesKey = InsteadKeys.minutesKey(date)
+        prefs.edit()
+            .putInt(countKey, prefs.getInt(countKey, 0) + 1)
+            .putInt(minutesKey, prefs.getInt(minutesKey, 0) + minutes.coerceAtLeast(0))
+            .apply()
+        return refreshInstead()
+    }
+
+    /** What was done instead on each of the last [days] days, oldest first. */
+    @Synchronized
+    fun insteadDays(days: Int): List<InsteadDay> {
+        val all = prefs.all
+        val today = TrustedTime.today()
+        return (days - 1 downTo 0).map { InsteadKeys.day(all, today.minusDays(it.toLong()).toString()) }
+    }
+
+    @Synchronized
+    fun refreshInstead(): InsteadDay = InsteadKeys.day(prefs.all, TrustedTime.today().toString()).also { _insteadToday.value = it }
 
     /** Records the user's agreement to the disclosure (and when). */
     @Synchronized

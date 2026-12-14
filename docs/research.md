@@ -124,3 +124,25 @@ needs no view IDs. Covering more apps matters because use moves: in Allcott et a
 Also not covered: Snapchat Spotlight, browsers (instagram.com/reels, youtube.com/shorts) and modded
 clients such as ReVanced (loophole 5). TikTok's timer is unit-tested but not yet tried on a phone
 ([test log](testing.md)).
+
+## 6. Using the time you win back
+
+Blocking frees time; these studies say what helps people spend it well.
+
+| Study | Design | Key result | What Unrot does with it |
+|---|---|---|---|
+| Gollwitzer & Sheeran 2006 ([doi](https://doi.org/10.1016/S0065-2601(06)38002-1)); Sheeran 2025 ([doi](https://doi.org/10.1080/10463283.2024.2334563)) | Meta-analyses, 94 and 642 tests | "If X, then I will Y" plans: d=.65; stronger with if-then wording and when the plan is seen again at the moment of the urge | An if-then plan shown on the pause and block screens |
+| Adriaanse et al. 2011 ([doi](https://doi.org/10.1177/0146167210390523)) | Experiments | "If X, then *not* Y" plans backfired | The plan always names a replacement, never just "don't scroll" |
+| Hansen et al. 2026, preprint ([doi](https://doi.org/10.31234/osf.io/ruvp3_v2)) | Field RCT, 269 teens | Planning when opening the app cut daily use 33.8%; reflection alone ≈ 0 | Plan at the urge, not only a weekly review |
+| Brailovskaia et al. 2022 ([doi](https://doi.org/10.1007/s10389-022-01751-x)) | RCT, N=642 | Less social media **plus** 30 min of activity worked best and lasted 6 months | Offline blocks with a named activity |
+| Castelo et al. 2025 ([doi](https://doi.org/10.1093/pnasnexus/pgaf017)) | RCT, n=467 | Gains partly came through more socialising, exercise and time in nature | Ideas lean on walking, outside and people |
+| Hu 2026, Li 2025, Zhou 2024, Feng 2026 (meta-analyses) | Correlational | Problem use goes with boredom (r=.41), stress (.40), procrastination (.38), loneliness (.29) | The menu starts with "Bored, stressed, lonely or avoiding something?" |
+| Albulescu 2022 ([doi](https://doi.org/10.1371/journal.pone.0272460)); Edwards 2018 ([doi](https://doi.org/10.15171/hpp.2018.23)); Balban 2023 ([doi](https://doi.org/10.1016/j.xcrm.2022.100895)) | Meta-analysis N=2,335; RCTs | Micro-breaks raise vigour (d=.36); a 10-min walk lifts mood; 5 min of cyclic sighing beat mindfulness | A 2–10 minute menu with a built-in breathing guide |
+| Liu et al. 2023 ([doi](https://doi.org/10.1037/pspi0000402)); Allcott et al. 2020 ([doi](https://doi.org/10.1257/aer.20190658)) | Experiments; deactivation RCT | People value being reached out to more than senders expect; leaving Facebook increased socialising | "Send someone a one-line hello" |
+| Harkin et al. 2016 ([doi](https://doi.org/10.1037/bul0000025)) | Meta-analysis, 138 studies | Monitoring progress d=.40, larger when it's recorded | A log of what you did instead, and a weekly review |
+| Silverman & Barasch 2023 ([doi](https://doi.org/10.1093/jcr/ucac029)); Milkman et al. 2021 ([doi](https://doi.org/10.1038/s41586-021-04128-4)) | 7 studies; megastudy N=61,293 | Broken streaks cut engagement; repair helps. Rewarding a return after a miss did best | A forgiving streak with freezes and a welcome back |
+| Thrul et al. 2025 ([doi](https://doi.org/10.1037/ppm0000574)) | Reanalysis | Breaks under a week did worse (d=−.18); a week or more did better (d=.16) | 7-day challenges rather than one-off days |
+
+Other apps: one sec suggests "healthy alternatives" at the interruption; Opal asks for an intention
+before a break; ScreenZen lets people "earn" opens by breathing or journaling; Forest grows a tree
+while you're offline; Duolingo's streak freezes keep people coming back.
