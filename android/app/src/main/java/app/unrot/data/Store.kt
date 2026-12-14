@@ -110,6 +110,10 @@ object Store {
         return refreshToday()
     }
 
+    /** Reels and timed seconds for each of the last [days] days, oldest first (today last). */
+    @Synchronized
+    fun history(days: Int): List<DayUsage> = History.lastDays(prefs.all, TrustedTime.today(), days)
+
     /** A test tool: debug builds only, and never in Beast Mode. */
     @Synchronized
     fun resetToday() {

@@ -36,6 +36,9 @@ leaves the rest of the app alone.
 | ⏱️ **Timers for Home, Explore and TikTok** | Separate daily minutes for Instagram Home and Explore, and one limit for all of TikTok. A timer runs only while its tab or app is on screen and the screen is on. |
 | 🚫 **Blocks only what ran out** | Each limit blocks only its own surface. The block stops above Instagram's tab bar, so Messages and Profile stay one tap away. TikTok's block covers the whole app. |
 | 🫧 **Floating counter** | Shows your reel count, or a ⏱ icon on Home, Explore and TikTok. Tap it to see all of today's limits, and drag it anywhere. |
+| 📱 **Home-screen widget** | Today's reels against your budget with a thin bar, your brain, and the time left on Home, Explore and TikTok, without opening the app. |
+| 📊 **Last 7 days** | Reels per day against your budget, minutes on Home and Explore, and yesterday compared with the day before. |
+| ✅ **Make it stick** | A short checklist: grayscale, Instagram notifications off, keep Unrot running, phone out of the bedroom. |
 | 🧠 **Brain score** | Starts at 100% each morning and drops a little with every reel. |
 | 🆘 **Emergency break** | 5 minutes, once a week, after a 10-second wait. |
 | 😈 **Beast Mode** | No breaks, and no changes once a limit is used. |
@@ -99,7 +102,7 @@ android/app/src/main/java/app/unrot/
   block/    Budget rules, Overlays (bubble + block screen), BubbleText
   data/     Store: settings and today's counts (SharedPreferences, on-device only)
   score/    BrainScore
-  ui/       Compose screens and theme
+  ui/       Compose screens and theme; widget/ is the home-screen widget
 android/app/src/test/   unit tests + replays of real screens (all text anonymized)
 tools/                  scripts that turn screen dumps into text-free test fixtures
 docs/                   research, test log, calibration, screenshots
@@ -111,7 +114,7 @@ Next up, from the [research notes](docs/research.md#4-the-plan-easiest-to-see-th
 - ✅ Done: self-bypasses closed. Loosening a limit applies tomorrow, changing the clock is ignored,
   and Unrot shows how long it was off ([loopholes 1–4](docs/research.md#3-loopholes-in-unrot-today)).
 - A pause before Reels, with a one-tap **Close**.
-- A home-screen widget and a daily summary.
+- A daily summary notification ("Yesterday 23 reels, −30%").
 - Stopping cues inside the feed, and a cooldown after a block.
 - Cover Instagram Lite and Facebook Reels ([not covered yet](#not-covered-yet)).
 - Friends and squads.

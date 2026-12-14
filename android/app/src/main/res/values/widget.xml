@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget. Colors are the app's own (ui/Theme.kt): light here, dark in values-night. -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_ink">#191919</color>
+    <color name="widget_ink_secondary">#666666</color>
+    <color name="widget_hairline">#E7E7E7</color>
+    <color name="widget_track">#EDEDEA</color>
+    <color name="widget_warning">#FBB315</color>
+    <color name="widget_critical">#DC3C3D</color>
+
+    <string name="widget_label">Today</string>
+    <string name="widget_description">Reels today and the time left on Instagram Home and Explore</string>
+    <string name="widget_preview_count" translatable="false">0</string>
+    <string name="widget_preview_caption">of 30 reels today</string>
+    <string name="widget_preview_emoji" translatable="false">🧠</string>
+    <string name="widget_preview_timers">Home 15:00 left · Explore 10:00 left</string>
+</resources>
