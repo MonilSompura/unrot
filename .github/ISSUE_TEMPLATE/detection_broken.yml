@@ -12,7 +12,7 @@ body:
     id: app
     attributes:
       label: Which app?
-      options: [Instagram, Instagram Lite, YouTube, Other]
+      options: [Instagram, Instagram Lite, YouTube, TikTok, Other]
     validations:
       required: true
   - type: input
@@ -30,7 +30,7 @@ body:
         - label: Reels or Shorts aren't counted
         - label: Counted twice, or counted without swiping
         - label: The block doesn't appear
-        - label: The Home or Explore timer doesn't run
+        - label: The Home, Explore or TikTok timer doesn't run
   - type: textarea
     id: debug
     attributes:

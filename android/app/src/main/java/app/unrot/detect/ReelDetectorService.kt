@@ -68,7 +68,7 @@ class ReelDetectorService : AccessibilityService() {
         super.onServiceConnected()
         Store.init(this)
         val loaded = assets.open(ParserConfig.ASSET).bufferedReader().use { ParserConfig.parse(it.readText()) }
-        rules = loaded.associateBy { it.pkg }
+        rules = ParserConfig.byPackage(loaded) // both TikTok packages map to one rule
         parsers = loaded.associate { it.pkg to FeedParser(it) }
         workerThread = HandlerThread("unrot-detector").apply { start() }
         worker = Handler(workerThread.looper)
@@ -227,6 +227,7 @@ class ReelDetectorService : AccessibilityService() {
 
         val breakAvailable = Budget.breakAvailable(settings.beastMode, breaks.lastWeek, Budget.isoWeek(TrustedTime.dateOf(now)))
         val content = if (blocking) blockContent(surface!!, rule, today, settings, tabs.barVisible) else null
+        if (content != null) goHomeOnGoBack = surface is Surface.Timed && surface.tab.wholeApp
         val bubble = bubbleState(rule, today, settings, (surface as? Surface.Timed)?.tab)
         main.post {
             when {
@@ -307,7 +308,7 @@ class ReelDetectorService : AccessibilityService() {
     private var pendingSurface: String? = null
     private var pendingMillis = 0L
 
-    /** Counts time once a second while a timed tab (Instagram Home or Explore) is on screen. */
+    /** Counts time once a second while a timed tab (Instagram Home or Explore) or a timed app (TikTok) is on screen. */
     private fun startTicking() {
         if (ticking) return
         ticking = true
@@ -382,6 +383,7 @@ class ReelDetectorService : AccessibilityService() {
     private fun screenOn(): Boolean = getSystemService(PowerManager::class.java)?.isInteractive != false
 
     private fun locateFeed(root: AccessibilityNodeInfo, rule: AppRule, w: Int, h: Int): FeedResult {
+        if (!rule.countsReels) return FeedResult.NotFound // timed as a whole (TikTok): no feed to search for
         val parser = parsers.getValue(rule.pkg)
         // Config IDs first, in order (the scrolling list before a single page, so motion can be
         // read), then an ID learned from the hints on this phone.
@@ -410,7 +412,7 @@ class ReelDetectorService : AccessibilityService() {
         return FeedResult.Found(found)
     }
 
-    /** Hide overlays as soon as the user leaves Instagram/YouTube (we get no events from other apps). */
+    /** Hide overlays as soon as the user leaves the apps in [rules] (we get no events from other apps). */
     private fun startPolling() {
         if (polling) return
         polling = true
@@ -471,8 +473,11 @@ class ReelDetectorService : AccessibilityService() {
 
     // ---- main thread (overlay buttons) ----
 
+    /** Set with each block. Back may not leave an app blocked as a whole (TikTok), so Home does. */
+    @Volatile private var goHomeOnGoBack = false
+
     private fun goBack() {
-        performGlobalAction(GLOBAL_ACTION_BACK)
+        performGlobalAction(if (goHomeOnGoBack) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK)
         overlays.hideBlock()
         worker.post { scheduleSettle(debounce = true) }
     }

@@ -44,6 +44,22 @@
         "reel_player",
         "reel_watch"
       ]
+    },
+    {
+      "_note": "TikTok's whole UI is a short-video feed, so the whole app is timed: a timed tab with no tabIds needs no view IDs, and its block covers the full screen. TikTok ships under two package names depending on the region; both share this rule and one limit.",
+      "package": "com.zhiliaoapp.musically",
+      "otherPackages": [
+        "com.ss.android.ugc.trill"
+      ],
+      "label": "TikTok",
+      "timedTabs": [
+        {
+          "key": "app",
+          "label": "TikTok",
+          "tabIds": [],
+          "defaultMinutes": 15
+        }
+      ]
     }
   ]
 }

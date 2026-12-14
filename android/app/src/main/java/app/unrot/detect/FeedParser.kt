@@ -62,6 +62,8 @@ class FeedParser(private val rule: AppRule) {
 
     /** What the visible bottom tabs say about the screen. [tabs] = snapshots of the tab nodes found. */
     fun tabState(tabs: List<SnapNode>): TabState {
+        // An app timed as a whole (TikTok): every screen is its timer, with no tab bar to keep free.
+        rule.wholeAppTimer?.let { return TabState(barVisible = false, barTop = null, reelTabSelected = false, timedTab = it) }
         val visible = tabs.filter { it.visible && it.bounds.height > 0 }
         if (visible.isEmpty()) return TabState.NO_TAB_BAR
         val selected = visible.firstOrNull { it.selected }?.viewId
@@ -92,7 +94,7 @@ data class TabState(
     val barVisible: Boolean,
     val barTop: Int?,
     val reelTabSelected: Boolean,
-    /** The selected tab, if it has its own timer (Instagram Home or Explore). */
+    /** The selected tab, if it has its own timer (Instagram Home or Explore), or the whole app's timer (TikTok). */
     val timedTab: TimedTab?,
 ) {
     companion object {

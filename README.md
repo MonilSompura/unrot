@@ -4,8 +4,8 @@
 
 **Scroll less. See it happen.**
 
-Unrot counts the Instagram Reels and YouTube Shorts you watch and times Instagram Home and
-Explore. When a limit runs out it blocks only that part of the app, so Messages still work.
+Unrot counts the Instagram Reels and YouTube Shorts you watch, and times Instagram Home, Explore
+and TikTok. When a limit runs out it blocks only what ran out, so Instagram Messages still work.
 
 [![Android CI](https://github.com/MonilSompura/unrot/actions/workflows/android.yml/badge.svg)](https://github.com/MonilSompura/unrot/actions/workflows/android.yml)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white)
@@ -33,9 +33,9 @@ leaves the rest of the app alone.
 | | |
 |---|---|
 | 🎞️ **Reel counter** | Counts each reel or Short you actually land on. Drags that snap back and reels that just keep playing don't count. |
-| ⏱️ **Timers for Home and Explore** | Separate daily minutes for Instagram Home and Explore. The timer runs only while that tab is on screen and the screen is on. |
-| 🚫 **Blocks only what ran out** | Each limit blocks only its own surface. The block stops above Instagram's tab bar, so Messages and Profile stay one tap away. |
-| 🫧 **Floating counter** | Shows your reel count, or a ⏱ icon on Home and Explore. Tap it to see all of today's limits, and drag it anywhere. |
+| ⏱️ **Timers for Home, Explore and TikTok** | Separate daily minutes for Instagram Home and Explore, and one limit for all of TikTok. A timer runs only while its tab or app is on screen and the screen is on. |
+| 🚫 **Blocks only what ran out** | Each limit blocks only its own surface. The block stops above Instagram's tab bar, so Messages and Profile stay one tap away. TikTok's block covers the whole app. |
+| 🫧 **Floating counter** | Shows your reel count, or a ⏱ icon on Home, Explore and TikTok. Tap it to see all of today's limits, and drag it anywhere. |
 | 🧠 **Brain score** | Starts at 100% each morning and drops a little with every reel. |
 | 🆘 **Emergency break** | 5 minutes, once a week, after a 10-second wait. |
 | 😈 **Beast Mode** | No breaks, and no changes once a limit is used. |
@@ -43,7 +43,9 @@ leaves the rest of the app alone.
 
 ## How it works
 
-An Android `AccessibilityService` that listens **only** to Instagram and YouTube:
+An Android `AccessibilityService` that listens **only** to Instagram, YouTube and TikTok: the
+packages `com.instagram.android`, `com.google.android.youtube`, `com.zhiliaoapp.musically` and
+`com.ss.android.ugc.trill` (`detector_config.xml`).
 
 1. It finds the full-screen reels list by its view ID (`parser_ids.json`).
 2. It reads the texts of the reel on screen (channel, title, like count). It ignores labels that
@@ -52,11 +54,22 @@ An Android `AccessibilityService` that listens **only** to Instagram and YouTube
    back never counts.
 4. It reads which bottom tab is selected (`feed_tab`, `search_tab`, `clips_tab`) to time Home and
    Explore.
-5. It draws the block screen and the bubble as accessibility overlays, so it doesn't need the
+5. TikTok's whole UI is a short-video feed, so it needs no view IDs: Unrot times the whole app
+   while it's on screen, with one limit for both of its packages. When that runs out, the block
+   covers the full screen and **Go back** goes to the home screen.
+6. It draws the block screen and the bubble as accessibility overlays, so it doesn't need the
    "display over other apps" permission.
 
 Details: [`detect/`](android/app/src/main/java/app/unrot/detect) ·
 [test log](docs/testing.md) · [calibration](docs/calibration.md)
+
+### Not covered yet
+
+- **Instagram Lite and Facebook Reels.** There are no verified view IDs for their reels feeds,
+  so Unrot can't tell Reels from the rest of those apps, and timing the whole app would block
+  everything else in them too. They need screen dumps from a real phone first
+  ([details](docs/research.md#5-not-covered-yet)).
+- Snapchat Spotlight, browsers (instagram.com/reels, youtube.com/shorts) and modded clients.
 
 ## Build and run
 
@@ -100,7 +113,7 @@ Next up, from the [research notes](docs/research.md#4-the-plan-easiest-to-see-th
 - A pause before Reels, with a one-tap **Close**.
 - A home-screen widget and a daily summary.
 - Stopping cues inside the feed, and a cooldown after a block.
-- Cover Instagram Lite, Facebook Reels and TikTok.
+- Cover Instagram Lite and Facebook Reels ([not covered yet](#not-covered-yet)).
 - Friends and squads.
 
 ## Contributing
