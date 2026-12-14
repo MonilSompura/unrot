@@ -58,6 +58,9 @@ object TrustedTime {
 
     fun dateOf(ms: Long): LocalDate = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate()
 
+    /** The trusted local time of day, e.g. for bedtime. */
+    fun localTime(): java.time.LocalTime = Instant.ofEpochMilli(now()).atZone(ZoneId.systemDefault()).toLocalTime()
+
     /** A trusted time on the phone's own clock, for showing it ("Until 14:05"). */
     fun toWall(ms: Long): Long = ms + (System.currentTimeMillis() - now())
 

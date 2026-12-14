@@ -108,6 +108,7 @@ fun HomeScreen() {
             TodaySection(today, labels, settings, timedTabs)
             HistorySection(today, settings.budget, rules)
             LimitsSection(settings, today, breaks, timedTabs)
+            FrictionSection(settings)
             MakeItStickSection(context)
             PhoneSection(context, settings)
             DeveloperSection(context, settings, debug, dumps) { dumps = SystemActions.listDumps(context) }
