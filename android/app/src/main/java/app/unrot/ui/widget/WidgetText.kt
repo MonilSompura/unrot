@@ -3,10 +3,12 @@ package app.unrot.ui.widget
 import app.unrot.block.BubbleText
 import app.unrot.block.Budget
 import app.unrot.block.TimedUsage
+import app.unrot.block.TrustedClock
 import app.unrot.data.AppSettings
 import app.unrot.data.Today
 import app.unrot.detect.AppRule
 import app.unrot.score.BrainScore
+import java.time.ZoneId
 
 /** What the home-screen widget shows. [progress] runs from 0 to [WidgetText.PROGRESS_MAX]. */
 data class WidgetContent(
@@ -24,6 +26,10 @@ data class WidgetContent(
 /** Builds the widget's text from today's numbers. Pure, so it's tested on the JVM. */
 object WidgetText {
     const val PROGRESS_MAX = 1000
+    const val NEW_DAY_DELAY_MS = 60_000L
+
+    /** When to redraw for the new day: a minute after the next local midnight (trusted ms). */
+    fun newDayRedrawAt(nowMs: Long, zone: ZoneId): Long = TrustedClock.startOfNextDay(nowMs, zone) + NEW_DAY_DELAY_MS
 
     fun build(today: Today, settings: AppSettings, rules: List<AppRule>): WidgetContent {
         val reels = today.total

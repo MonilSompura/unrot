@@ -17,9 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.unrot.block.BedtimeWindow
 import app.unrot.block.FrictionText
 import app.unrot.block.SessionPolicy
+import app.unrot.block.SettingChanges.Limit
 import app.unrot.data.AppSettings
+import app.unrot.data.LimitChanges
 import app.unrot.data.Store
 import java.time.LocalTime
 
@@ -36,8 +39,14 @@ fun FrictionSection(settings: AppSettings) {
         onPauseOrDispose { }
     }
     val c = Unrot.colors
-    // In Beast Mode, bedtime can't be switched off or moved while it's on.
+    // In Beast Mode, bedtime can't be switched off or moved while it's on (checked again on each tap).
     val locked = SessionPolicy.bedtimeLocked(settings.beastMode, f.bedtimeEnabled, now, f.bedtimeStart, f.bedtimeEnd)
+    // Bedtime changes like a limit: less of it waits until tomorrow. The rows show today's.
+    val pending by LimitChanges.pending.collectAsStateWithLifecycle()
+    val changeBedtime: ((BedtimeWindow) -> BedtimeWindow) -> Unit = { change ->
+        now = app.unrot.data.TrustedTime.localTime() // the time of the tap, not of the last resume
+        LimitChanges.changeBedtime(change)
+    }
 
     SectionLabel("Friction")
     FrictionText.todayLine(stats.totalOpens, stats.totalCloses)?.let {
@@ -63,25 +72,27 @@ fun FrictionSection(settings: AppSettings) {
     )
     Hairline()
     SwitchRow("Bedtime", f.bedtimeEnabled, subtitle = "Reels, Shorts, Home and Explore close at night.", enabled = !locked) { on ->
-        Store.updateFriction { it.copy(bedtimeEnabled = on) }
+        changeBedtime { it.copy(on = on) }
     }
     if (f.bedtimeEnabled) {
+        // Moving an hour keeps bedtime on, even if it was set to turn off tomorrow.
         Hairline()
         StepperRow(
             title = "Starts",
             value = FrictionText.hour(f.bedtimeStart),
-            onMinus = { Store.updateFriction { it.copy(bedtimeStart = SessionPolicy.stepHour(it.bedtimeStart, -1, it.bedtimeEnd)) } },
-            onPlus = { Store.updateFriction { it.copy(bedtimeStart = SessionPolicy.stepHour(it.bedtimeStart, 1, it.bedtimeEnd)) } },
+            onMinus = { changeBedtime { it.copy(on = true, start = SessionPolicy.stepHour(it.start, -1, it.end)) } },
+            onPlus = { changeBedtime { it.copy(on = true, start = SessionPolicy.stepHour(it.start, 1, it.end)) } },
             enabled = !locked,
         )
         Hairline()
         StepperRow(
             title = "Ends",
             value = FrictionText.hour(f.bedtimeEnd),
-            onMinus = { Store.updateFriction { it.copy(bedtimeEnd = SessionPolicy.stepHour(it.bedtimeEnd, -1, it.bedtimeStart)) } },
-            onPlus = { Store.updateFriction { it.copy(bedtimeEnd = SessionPolicy.stepHour(it.bedtimeEnd, 1, it.bedtimeStart)) } },
+            onMinus = { changeBedtime { it.copy(on = true, end = SessionPolicy.stepHour(it.end, -1, it.start)) } },
+            onPlus = { changeBedtime { it.copy(on = true, end = SessionPolicy.stepHour(it.end, 1, it.start)) } },
             enabled = !locked,
         )
+        PendingNote(pending, Limit.Bedtime)
         if (locked) {
             Text(
                 "Beast Mode is on: bedtime can't change until ${FrictionText.hour(f.bedtimeEnd)}.",

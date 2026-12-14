@@ -10,12 +10,11 @@ class SessionPolicyTest {
     private val min = 60_000L
     private fun at(h: Int, m: Int = 0) = LocalTime.of(h, m)
 
-    @Test fun newSessionWhenFirstTodayOrThreeMinutesAway() {
-        assertTrue("first today", SessionPolicy.isNewSession(null, 10 * min, sameDay = true))
-        assertFalse(SessionPolicy.isNewSession(0, 3 * min - 1, sameDay = true))
-        assertTrue(SessionPolicy.isNewSession(0, 3 * min, sameDay = true))
-        assertTrue("last seen yesterday", SessionPolicy.isNewSession(0, 1000, sameDay = false))
-        assertTrue("clock went backwards", SessionPolicy.isNewSession(5 * min, 1 * min, sameDay = true))
+    @Test fun newSessionWhenFirstOrThreeMinutesAway() {
+        assertTrue("first one", SessionPolicy.isNewSession(null, 10 * min))
+        assertFalse(SessionPolicy.isNewSession(0, 3 * min - 1))
+        assertTrue(SessionPolicy.isNewSession(0, 3 * min))
+        assertTrue("clock went backwards", SessionPolicy.isNewSession(5 * min, 1 * min))
     }
 
     @Test fun pausesOnlyNewSessionsThatAreNotBlocked() {

@@ -3,11 +3,13 @@ package app.unrot.block
 /**
  * Reels sessions, one per app, for the pause before Reels and the stopping cue.
  *
- * A session starts when the user lands on a reels feed and the app had none today, or its feed
- * was last seen [SessionPolicy.SESSION_GAP_MILLIS] ago. Short trips elsewhere (a DM, a profile)
- * don't end it.
+ * A session starts when the user lands on a reels feed and the app had none yet, or its feed was
+ * last seen [SessionPolicy.SESSION_GAP_MILLIS] ago. Short trips elsewhere (a DM, a profile) don't
+ * end it, and neither does midnight.
  * - Every new session is an open. With the pause on, and the feed not blocked, it starts locked:
  *   the pause shows and nothing is counted until Continue.
+ * - A session that runs past midnight carries on as it was (no pause mid-scroll) and counts as
+ *   the new day's open.
  * - Every Nth reel counted in a session raises the stopping cue; nothing counts until Continue.
  * - Close locks the session again, so coming straight back shows the pause (without another
  *   open), and restarts the cue count. A close is recorded once per session.
@@ -36,7 +38,7 @@ class ReelSessions {
 
     private enum class State { LOCKED, OPEN, CUE }
 
-    private class Session(val id: Long, val date: String, var lastSeen: Long, var state: State) {
+    private class Session(val id: Long, var date: String, var lastSeen: Long, var state: State) {
         var reels = 0
         var closeRecorded = false
     }
@@ -52,11 +54,19 @@ class ReelSessions {
     @Synchronized
     fun onReels(pkg: String, nowMillis: Long, date: String, blocked: Boolean, pauseOn: Boolean, cueEvery: Int): Step {
         val old = sessions[pkg]
-        val s = if (old != null && !SessionPolicy.isNewSession(old.lastSeen, nowMillis, old.date == date)) {
-            old
+        val s: Session
+        val opened: Boolean
+        if (old != null && !SessionPolicy.isNewSession(old.lastSeen, nowMillis)) {
+            s = old
+            opened = old.date != date // past midnight: the new day's open, without locking
+            if (opened) {
+                old.date = date
+                old.closeRecorded = false
+            }
         } else {
             val locked = SessionPolicy.shouldPause(pauseOn, newSession = true, blocked = blocked)
-            Session(++lastId, date, nowMillis, if (locked) State.LOCKED else State.OPEN).also { sessions[pkg] = it }
+            s = Session(++lastId, date, nowMillis, if (locked) State.LOCKED else State.OPEN).also { sessions[pkg] = it }
+            opened = true
         }
         s.lastSeen = nowMillis
         when {
@@ -64,7 +74,14 @@ class ReelSessions {
             s.state == State.LOCKED && !pauseOn -> s.state = State.OPEN
             s.state == State.CUE && cueEvery <= 0 -> s.state = State.OPEN
         }
-        return step(s, opened = s !== old, blocked = blocked)
+        return step(s, opened = opened, blocked = blocked)
+    }
+
+    /** Forgets every session (Reset today, in debug builds): the next landing opens a new one. */
+    @Synchronized
+    fun clear() {
+        sessions.clear()
+        generation++
     }
 
     /** A reel was counted in [pkg]. Every Nth raises the cue, unless the budget now blocks anyway ([blockedNext]). */

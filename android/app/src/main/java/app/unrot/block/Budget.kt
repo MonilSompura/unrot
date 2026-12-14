@@ -2,6 +2,7 @@ package app.unrot.block
 
 import java.time.LocalDate
 import java.time.temporal.IsoFields
+import java.util.Locale
 
 /** Daily reel budget, weekly emergency break and Beast Mode rules. */
 object Budget {
@@ -46,6 +47,18 @@ object Budget {
     fun settingsLocked(beastMode: Boolean, reelsToday: Int, budget: Int): Boolean =
         beastMode && isOver(reelsToday, budget)
 
+    /** "2026-W50", in ASCII digits whatever the phone's language: it's a saved key. */
     fun isoWeek(date: LocalDate): String =
-        "%d-W%02d".format(date.get(IsoFields.WEEK_BASED_YEAR), date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
+        String.format(Locale.ROOT, "%d-W%02d", date.get(IsoFields.WEEK_BASED_YEAR), date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
+
+    /**
+     * [text] with every digit as 0-9 and no direction marks, for week keys that older versions
+     * saved in the phone's language ("٢٠٢٦-W٥٠" or "۲۰۲۶-W۵۰" is "2026-W50").
+     */
+    fun asciiDigits(text: String): String = buildString {
+        for (c in text) {
+            if (c.category == CharCategory.FORMAT) continue
+            append(c.digitToIntOrNull()?.let { '0' + it } ?: c)
+        }
+    }
 }

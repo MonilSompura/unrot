@@ -51,6 +51,11 @@ class FrictionController(
      * could be read; [blocked]: a limit or bedtime blocks this screen.
      */
     fun onSettle(rule: AppRule, onReels: Boolean, known: Boolean, blocked: Boolean): Gate {
+        val resets = Store.resets
+        if (resets != seenResets) {
+            seenResets = resets
+            sessions.clear() // "Reset today" (debug builds): today's sessions start over too
+        }
         val now = SystemClock.elapsedRealtime()
         if (!onReels) {
             // Off the feed: hide the card (it comes back if they return within the session).
@@ -128,5 +133,7 @@ class FrictionController(
     private companion object {
         // Kept across service restarts in the same process, like the reel counter.
         val sessions = ReelSessions()
+        /** [Store.resets] when [sessions] last started over. */
+        @Volatile var seenResets = 0
     }
 }

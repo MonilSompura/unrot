@@ -67,4 +67,16 @@ class HistoryTest {
         assertEquals(LocalDate.of(2026, 12, 27), days.first().date)
         assertEquals(listOf(0, 0, 0, 0, 8, 3, 0), days.map { it.reels })
     }
+
+    @Test fun firstCountedDay() {
+        val all = mapOf(
+            "count|2026-12-13|$ig" to 4,
+            "secs|2026-09-02|$ig/home" to 300,
+            "count|not-a-date|$ig" to 1,
+            "opens|2026-01-01|$ig" to 2,
+            "budget" to 30,
+        )
+        assertEquals(LocalDate.of(2026, 9, 2), History.firstDay(all))
+        assertEquals(null, History.firstDay(mapOf("budget" to 30)))
+    }
 }

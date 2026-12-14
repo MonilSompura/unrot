@@ -13,7 +13,7 @@ import java.time.ZoneId
 
 /**
  * The app's clock: [TrustedClock] fed with the phone's clocks, its state kept in prefs. Use it
- * for anything a changed date or time could abuse: day keys, break expiry, ISO weeks, the day a
+ * for anything a changed date or time could abuse: day keys, break expiry, ISO weeks, the moment a
  * loosened limit takes effect. Dates use the phone's time zone, which may change (travel).
  */
 object TrustedTime {
@@ -64,8 +64,9 @@ object TrustedTime {
     /** A trusted time on the phone's own clock, for showing it ("Until 14:05"). */
     fun toWall(ms: Long): Long = ms + (System.currentTimeMillis() - now())
 
-    /** Every clock at once, for the protection heartbeat. */
+    /** Every clock at once, and this process's pid, for the protection heartbeat. */
     @Synchronized
-    fun mark(): OffTime.Mark =
-        OffTime.Mark(now(), System.currentTimeMillis(), SystemClock.elapsedRealtime(), SystemClock.uptimeMillis(), boot)
+    fun mark(): OffTime.Mark = OffTime.Mark(
+        now(), System.currentTimeMillis(), SystemClock.elapsedRealtime(), SystemClock.uptimeMillis(), boot, android.os.Process.myPid(),
+    )
 }

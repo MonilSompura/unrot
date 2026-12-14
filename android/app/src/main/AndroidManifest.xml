@@ -36,7 +36,7 @@
                 android:resource="@xml/detector_config" />
         </service>
 
-        <!-- Home-screen widget. Only the system sends it updates, so it isn't exported. -->
+        <!-- Home-screen widget. Only the system and Unrot's own new-day alarm send it updates, so it isn't exported. -->
         <receiver
             android:name=".ui.widget.UnrotWidget"
             android:exported="false"

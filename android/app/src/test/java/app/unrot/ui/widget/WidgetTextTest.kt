@@ -7,6 +7,8 @@ import app.unrot.detect.AppRule
 import app.unrot.detect.TimedTab
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 class WidgetTextTest {
     private val ig = "com.instagram.android"
@@ -66,5 +68,13 @@ class WidgetTextTest {
             "Unrot: 12 of 30 reels today. Home 11:48 left. Explore 10:00 left.",
             WidgetText.build(today(reels = 12, home = 192), AppSettings(), rules).description,
         )
+    }
+
+    @Test fun redrawsAMinuteAfterTheNextMidnight() {
+        val zone = ZoneId.of("Europe/Berlin")
+        fun at(text: String) = LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()
+        assertEquals(at("2026-12-15T00:01"), WidgetText.newDayRedrawAt(at("2026-12-14T23:59:30"), zone))
+        assertEquals(at("2026-12-15T00:01"), WidgetText.newDayRedrawAt(at("2026-12-14T08:00"), zone))
+        assertEquals("just after midnight: the next one", at("2026-12-16T00:01"), WidgetText.newDayRedrawAt(at("2026-12-15T00:00:30"), zone))
     }
 }

@@ -2,6 +2,7 @@ package app.unrot.data
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import app.unrot.block.BedtimeWindow
 import app.unrot.block.SessionPolicy
 
 /** Settings for the pause before Reels, the stopping cue and bedtime (rules: block/SessionPolicy.kt). */
@@ -23,6 +24,11 @@ data class FrictionSettings(
         bedtimeStart = bedtimeStart.mod(24),
         bedtimeEnd = bedtimeEnd.mod(24),
     )
+
+    /** Bedtime as one setting, which changes like a limit (see [LimitChanges]). */
+    val bedtime: BedtimeWindow get() = BedtimeWindow(bedtimeEnabled, bedtimeStart.mod(24), bedtimeEnd.mod(24))
+
+    fun withBedtime(b: BedtimeWindow): FrictionSettings = copy(bedtimeEnabled = b.on, bedtimeStart = b.start, bedtimeEnd = b.end)
 }
 
 /** Today's Reels/Shorts opens (new sessions) and closes (Close on the pause or the cue), per app. */

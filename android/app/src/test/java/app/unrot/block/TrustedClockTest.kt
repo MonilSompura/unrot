@@ -174,4 +174,13 @@ class TrustedClockTest {
         assertNull(State.decode("garbage"))
         assertNull(State.decode("1,2,3"))
     }
+
+    @Test fun startOfNextDayIsTheNextLocalMidnight() {
+        fun berlin(text: String) = java.time.LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()
+        assertEquals(berlin("2026-12-15T00:00"), TrustedClock.startOfNextDay(start, zone))
+        assertEquals("at midnight: the one after", berlin("2026-12-16T00:00"), TrustedClock.startOfNextDay(berlin("2026-12-15T00:00"), zone))
+        // The day the clocks go forward has 23 hours.
+        assertEquals(23 * hour, TrustedClock.startOfNextDay(berlin("2027-03-28T12:00"), zone) - berlin("2027-03-28T00:00"))
+        assertEquals("same instant, another zone", Instant.parse("2026-12-14T10:00:00Z").toEpochMilli(), TrustedClock.startOfNextDay(start, ZoneId.of("Pacific/Kiritimati")))
+    }
 }
