@@ -46,7 +46,10 @@ class ReelCounter {
         pendingParts = null
         val generic = boilerplate[pkg].orEmpty()
         val a = current - generic
-        if (a.isEmpty()) return false // nothing identifying on screen yet (mid-swipe or loading)
+        // Too little on screen to tell reels apart (mid-swipe, loading, or a lone "Subscribe";
+        // real reel screens show 9-19 texts): wait for a fuller frame. Adopting such a frame as
+        // the reference would make every later reel that shows the same label look the same.
+        if (current.size < MIN_TEXTS_ON_SCREEN || a.isEmpty()) return false
 
         val previous = lastParts.takeIf { lastPkg == pkg }
         if (previous == null) {
@@ -67,9 +70,10 @@ class ReelCounter {
             adopt(pkg, current)
             return true
         }
-        // Same reel. Keep the smaller view as reference so a mid-swipe screen (old reel plus
-        // the start of the next) doesn't hide the next reel.
-        if (a.size <= b.size + MAX_EXTRA_PARTS) adopt(pkg, current)
+        // Same reel. Only take this view as the new reference if it's about as full as the old
+        // one: a much bigger one is a mid-swipe screen (old reel plus the start of the next), and
+        // a much smaller one (overlay hidden) would make later reels look alike.
+        if (kotlin.math.abs(a.size - b.size) <= MAX_EXTRA_PARTS) adopt(pkg, current)
         return false
     }
 
@@ -83,5 +87,6 @@ class ReelCounter {
         const val LEARN_BOILERPLATE_BELOW = 0.3
         const val MAX_EXTRA_PARTS = 2
         const val MIN_CHANGED = 3
+        const val MIN_TEXTS_ON_SCREEN = 3
     }
 }

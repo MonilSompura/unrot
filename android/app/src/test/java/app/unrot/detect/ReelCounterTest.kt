@@ -123,4 +123,25 @@ class ReelCounterTest {
         assertFalse(c.onFeedSettled(yt, reel("a"), Motion.UNKNOWN))
         assertFalse(c.onFeedSettled(yt, reel("a"), Motion.UNKNOWN))
     }
+
+    // Regression, seen on YouTube 21.18 (2026-12-14): a mid-swipe frame showing only "Subscribe"
+    // became the reference, so every later Short (which also shows "Subscribe") looked the same.
+    @Test fun loneSharedLabelBetweenReelsDoesNotStopCounting() {
+        val c = ReelCounter()
+        val a = listOf("Subscribe", "@chan_a", "title a", "likes 1", "comments 2", "sound a", "Save", "Share", "Remix")
+        val b = listOf("Subscribe", "@chan_b", "title b", "likes 3", "comments 4", "sound b", "Save", "Share", "Remix", "#tag")
+        val d = listOf("Subscribe", "@chan_d", "title d", "likes 5", "comments 6", "sound d", "Save", "Share", "Remix")
+        assertTrue(c.onFeedSettled(yt, a))
+        assertFalse(c.onFeedSettled(yt, listOf("Subscribe"))) // transition frame
+        assertTrue(c.onFeedSettled(yt, b))
+        assertFalse(c.onFeedSettled(yt, listOf("Subscribe")))
+        assertTrue(c.onFeedSettled(yt, d))
+    }
+
+    @Test fun overlayHiddenSubsetIsNotTakenAsReference() {
+        val c = ReelCounter()
+        c.onFeedSettled(yt, reel("a") + listOf("x1", "x2", "x3"))
+        assertFalse(c.onFeedSettled(yt, listOf("@channel_a", "title a"))) // overlay hidden
+        assertTrue(c.onFeedSettled(yt, reel("b") + listOf("y1", "y2", "y3"))) // next reel still counts
+    }
 }
