@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.util.Locale
 
 class BudgetTest {
     @Test fun blocksOnlyWhenEnabledOverBudgetAndNotOnBreak() {
@@ -31,6 +32,27 @@ class BudgetTest {
     @Test fun isoWeekHandlesYearBoundary() {
         assertEquals("2026-W50", Budget.isoWeek(LocalDate.of(2026, 12, 13)))
         assertEquals("2026-W53", Budget.isoWeek(LocalDate.of(2027, 1, 1)))
+    }
+
+    @Test fun isoWeekIsTheSameInEveryLanguage() {
+        val before = Locale.getDefault()
+        try {
+            for (tag in listOf("ar-EG-u-nu-arab", "fa-IR-u-nu-arabext", "hi-IN-u-nu-deva", "en-US")) {
+                Locale.setDefault(Locale.forLanguageTag(tag))
+                assertEquals(tag, "2026-W50", Budget.isoWeek(LocalDate.of(2026, 12, 13)))
+            }
+        } finally {
+            Locale.setDefault(before)
+        }
+    }
+
+    @Test fun weekKeysSavedInAnotherLanguageReadTheSame() {
+        assertEquals("2026-W50", Budget.asciiDigits("٢٠٢٦-W٥٠")) // Arabic
+        assertEquals("2026-W50", Budget.asciiDigits("۲۰۲۶-W۵۰")) // Persian
+        assertEquals("2026-W50", Budget.asciiDigits("\u200F٢٠٢٦-W٥٠")) // with a right-to-left mark
+        assertEquals("2026-W50", Budget.asciiDigits("2026-W50"))
+        // So the week's break, taken before switching language, still counts as taken.
+        assertFalse(Budget.breakAvailable(false, Budget.asciiDigits("٢٠٢٦-W٥٠"), Budget.isoWeek(LocalDate.of(2026, 12, 13))))
     }
 
     @Test fun meterLevel() {

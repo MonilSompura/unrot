@@ -31,10 +31,11 @@ import java.time.format.DateTimeFormatter
 /**
  * Counts Reels/Shorts and blocks them over budget.
  *
- * Events arrive on the main thread and are handed to a worker thread. After scrolling stops
- * for [SETTLE_MS], the worker "settles": it finds the feed, reads the current reel's signature,
- * and lets [ReelCounter] decide whether a new reel was watched. Overlays are drawn on the main
- * thread. If anything is unclear, it fails open: overlays are hidden, never left stuck on screen.
+ * Events arrive on the main thread and are handed to a worker thread. After scrolling stops (or
+ * has gone on for a while, see [SettleSchedule]), the worker "settles": it finds the feed, reads
+ * the current reel's signature, and lets [ReelCounter] decide whether a new reel was watched.
+ * Overlays are drawn on the main thread. If anything is unclear, it fails open: overlays are
+ * hidden, never left stuck on screen.
  */
 class ReelDetectorService : AccessibilityService() {
 
@@ -59,7 +60,7 @@ class ReelDetectorService : AccessibilityService() {
     // Worker-thread state only (counter and learnedIds live in the companion, see below).
     private val eventCounts = HashMap<String, Long>()
     private val log = ArrayDeque<String>()
-    private var settlePending = false
+    private val settles = SettleSchedule()
     private var lastSettleAt = 0L
     private var lastFallbackAt = 0L
     private var polling = false
@@ -152,14 +153,14 @@ class ReelDetectorService : AccessibilityService() {
             -> scheduleSettle(debounce = true)
             // Content changes fire constantly while a video plays (and YouTube sends almost no
             // scroll events), so check about once a second without debouncing.
-            else -> if (!settlePending && SystemClock.uptimeMillis() - lastSettleAt > PERIODIC_CHECK_MS) {
+            else -> if (!settles.pending && SystemClock.uptimeMillis() - lastSettleAt > PERIODIC_CHECK_MS) {
                 scheduleSettle(debounce = false)
             }
         }
     }
 
     private val settleRunnable = Runnable {
-        settlePending = false
+        settles.ran()
         try {
             settle()
         } catch (e: RuntimeException) {
@@ -168,14 +169,16 @@ class ReelDetectorService : AccessibilityService() {
         }
     }
 
+    /** [debounce]: wait for the scrolling to stop, up to a cap ([SettleSchedule]). */
     private fun scheduleSettle(debounce: Boolean) {
-        if (debounce) worker.removeCallbacks(settleRunnable) else if (settlePending) return
-        settlePending = true
-        worker.postDelayed(settleRunnable, if (debounce) SETTLE_MS else CHECK_DELAY_MS)
+        val delay = settles.request(SystemClock.uptimeMillis(), debounce) ?: return
+        worker.removeCallbacks(settleRunnable)
+        worker.postDelayed(settleRunnable, delay)
     }
 
     private fun settle() {
         lastSettleAt = SystemClock.uptimeMillis()
+        val decidedAt = blockGeneration // a Go back or Start break from here on wins over this check's block
         flushTime()
         val root = appRoot()
         val rule = root?.packageName?.toString()?.let(rules::get)
@@ -245,7 +248,8 @@ class ReelDetectorService : AccessibilityService() {
         val card = gate
         main.post {
             when {
-                content != null -> overlays.showBlock(content, breakAvailable, tabs.barTop)
+                // Decided before a Go back or Start break: skip it, a fresh settle is on its way.
+                content != null -> if (decidedAt == blockGeneration) overlays.showBlock(content, breakAvailable, tabs.barTop)
                 surface != null -> overlays.hideBlock()
             }
             friction.render(card, tabs.barTop)
@@ -355,7 +359,7 @@ class ReelDetectorService : AccessibilityService() {
             if (Budget.shouldBlockTime(used, settings.limitMinutes(tab), settings.blockEnabled, TrustedTime.now(), Store.breaks.value.until)) {
                 flushTime()
                 ticking = false
-                scheduleSettle(debounce = true) // shows the block
+                scheduleSettle(debounce = false) // shows the block soon, even while the screen keeps scrolling
                 return
             }
             worker.postDelayed(this, TICK_MS)
@@ -498,7 +502,11 @@ class ReelDetectorService : AccessibilityService() {
     /** Set with each block. Back may not leave an app blocked as a whole (TikTok), so Home does. */
     @Volatile private var goHomeOnGoBack = false
 
+    /** Goes up with Go back and Start break, so a block decided before the tap isn't shown after it. */
+    @Volatile private var blockGeneration = 0L
+
     private fun goBack() {
+        blockGeneration++
         performGlobalAction(if (goHomeOnGoBack) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK)
         overlays.hideBlock()
         worker.post { scheduleSettle(debounce = true) }
@@ -506,8 +514,12 @@ class ReelDetectorService : AccessibilityService() {
 
     private fun startBreak() {
         Store.startBreak(TrustedTime.now())
+        blockGeneration++ // after the break is saved: a check that sees the new generation sees the break
         overlays.hideBlock()
-        worker.post { addLog("Break started (${Budget.BREAK_MINUTES} min)") }
+        worker.post {
+            addLog("Break started (${Budget.BREAK_MINUTES} min)")
+            scheduleSettle(debounce = true)
+        }
     }
 
     // ---- helpers ----
@@ -544,8 +556,6 @@ class ReelDetectorService : AccessibilityService() {
         private const val MAX_TICK_GAP_MS = 2000L
         private const val FLUSH_MS = 5000L
         private const val REELS_GRACE_MS = 2500L
-        private const val SETTLE_MS = 500L
-        private const val CHECK_DELAY_MS = 300L
         private const val PERIODIC_CHECK_MS = 600L
         private const val FALLBACK_INTERVAL_MS = 3000L
         private const val POLL_MS = 1000L

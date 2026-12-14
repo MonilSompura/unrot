@@ -37,11 +37,11 @@ object SessionPolicy {
     const val DEFAULT_BEDTIME_END = 7
 
     /**
-     * Landing on a reels feed starts a new session if the app had none today, or its feed was
-     * last seen [SESSION_GAP_MILLIS] ago or more.
+     * Landing on a reels feed starts a new session if the app had none, or its feed was last seen
+     * [SESSION_GAP_MILLIS] ago or more. Midnight alone doesn't: that would pause someone mid-scroll.
      */
-    fun isNewSession(lastSeenMillis: Long?, nowMillis: Long, sameDay: Boolean): Boolean {
-        if (lastSeenMillis == null || !sameDay) return true
+    fun isNewSession(lastSeenMillis: Long?, nowMillis: Long): Boolean {
+        if (lastSeenMillis == null) return true
         val away = nowMillis - lastSeenMillis
         return away < 0 || away >= SESSION_GAP_MILLIS
     }

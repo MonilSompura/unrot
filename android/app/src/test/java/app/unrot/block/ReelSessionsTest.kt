@@ -171,12 +171,54 @@ class ReelSessionsTest {
         assertTrue(s.land(sec, pause = false).letsCount)
     }
 
-    @Test fun aNewDayStartsANewSession() {
+    @Test fun midnightWhileScrollingCarriesTheSessionOnAsTheNewDaysOpen() {
         val s = ReelSessions()
-        s.watching()
-        val tomorrow = s.land(30 * sec, date = "2026-12-15")
+        val id = s.watching()
+        s.count(5)
+        val pastMidnight = s.land(30 * sec, date = "2026-12-15")
+        assertTrue("the new day's open", pastMidnight.opened)
+        assertEquals("no pause mid-scroll", Card.NONE, pastMidnight.card)
+        assertTrue(pastMidnight.letsCount)
+        assertEquals("same session", id, pastMidnight.session)
+        assertEquals("its cue count goes on", 6, s.count(1)!!.reels)
+        assertFalse("one open per day", s.land(sec * 40, date = "2026-12-15").opened)
+    }
+
+    @Test fun midnightKeepsAPauseThatWasUp() {
+        val s = ReelSessions()
+        s.land(0)
+        val pastMidnight = s.land(30 * sec, date = "2026-12-15")
+        assertTrue(pastMidnight.opened)
+        assertEquals(Card.PAUSE, pastMidnight.card)
+    }
+
+    @Test fun aNewDayAfterTheGapStartsANewSessionWithAPause() {
+        val s = ReelSessions()
+        val id = s.watching()
+        val tomorrow = s.land(3 * min, date = "2026-12-15")
         assertTrue(tomorrow.opened)
         assertEquals(Card.PAUSE, tomorrow.card)
+        assertTrue(tomorrow.session != id)
+    }
+
+    @Test fun aCloseIsRecordedAgainOnTheNewDay() {
+        val s = ReelSessions()
+        val first = s.land(0)
+        assertTrue(s.close(ig, first.session))
+        val pastMidnight = s.land(30 * sec, date = "2026-12-15")
+        assertTrue(s.close(ig, pastMidnight.session))
+    }
+
+    @Test fun clearingStartsEveryAppOver() {
+        val s = ReelSessions()
+        val id = s.watching()
+        val before = s.land(sec)
+        s.clear()
+        assertFalse("a card decided before is stale", s.isCurrent(before.generation))
+        val again = s.land(2 * sec)
+        assertTrue(again.opened)
+        assertEquals(Card.PAUSE, again.card)
+        assertTrue(again.session != id)
     }
 
     @Test fun eachAppHasItsOwnSession() {

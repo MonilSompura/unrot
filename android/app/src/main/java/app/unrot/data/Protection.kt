@@ -24,7 +24,7 @@ data class OffToday(val seconds: Int = 0, val reason: OffTime.Reason? = null)
  * phone only.
  */
 object Protection {
-    const val HEARTBEAT_MS = 60_000L
+    const val HEARTBEAT_MS = OffTime.HEARTBEAT_MS
     private const val TAG = "UnrotProtection"
     private const val PREFS = "unrot_protection"
     private const val HEARTBEAT = "heartbeat"
@@ -72,7 +72,7 @@ object Protection {
         val p = prefs ?: return null
         val offSince = p.getString(OFF_SINCE, null)?.let(OffTime.Mark::decode)
         val heartbeat = p.getString(HEARTBEAT, null)?.let(OffTime.Mark::decode)
-        val exits = if (offSince == null && heartbeat != null) recentExits(context) else emptyList()
+        val exits = if (offSince == null && heartbeat != null) recentExits(context, heartbeat.pid) else emptyList()
         val now = TrustedTime.mark()
         val period = OffTime.period(now, offSince, heartbeat, exits)
         p.edit {
@@ -115,14 +115,14 @@ object Protection {
 
     private fun todayPrefix() = "$OFF_PREFIX${TrustedTime.today()}|"
 
-    /** How the app's process last died, newest first (Android 11+). */
-    private fun recentExits(context: Context): List<OffTime.Exit> {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return emptyList()
+    /** How the app's process with [pid] died, newest first (Android 11+). None for a mark without a pid. */
+    private fun recentExits(context: Context, pid: Int): List<OffTime.Exit> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || pid == OffTime.NO_PID) return emptyList()
         return try {
             context.getSystemService(ActivityManager::class.java)
-                ?.getHistoricalProcessExitReasons(context.packageName, 0, EXITS)
+                ?.getHistoricalProcessExitReasons(context.packageName, pid, EXITS)
                 .orEmpty()
-                .map { OffTime.Exit(it.timestamp, it.reason == ApplicationExitInfo.REASON_USER_REQUESTED) }
+                .map { OffTime.Exit(it.pid, it.timestamp, it.reason == ApplicationExitInfo.REASON_USER_REQUESTED) }
         } catch (e: RuntimeException) {
             Log.w(TAG, "No exit reasons", e)
             emptyList()

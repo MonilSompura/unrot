@@ -1,5 +1,7 @@
 package app.unrot.block
 
+import java.time.Instant
+import java.time.ZoneId
 import kotlin.math.abs
 
 /**
@@ -11,7 +13,8 @@ import kotlin.math.abs
  * ignored. Because the window is fixed per boot, small steps can't add up either. Across a reboot
  * it never goes backwards.
  *
- * Time zones are left alone: dates still use the phone's zone, because people travel.
+ * Time zones are left alone: dates still use the phone's zone, because people travel. What waits
+ * for tomorrow waits for an instant ([startOfNextDay]), so a new zone can't bring it forward.
  *
  * Known gap: moving the clock forward and then restarting the phone is accepted, because nothing
  * on the phone can tell that apart from the phone having been off for that long.
@@ -61,4 +64,8 @@ object TrustedClock {
      */
     fun sameBoot(bootA: Int, elapsedA: Long, bootB: Int, elapsedB: Long): Boolean =
         elapsedB >= elapsedA && (bootA == UNKNOWN_BOOT || bootB == UNKNOWN_BOOT || bootA == bootB)
+
+    /** The instant the day after the one at [ms] starts in [zone] (its first moment, even on a DST day). */
+    fun startOfNextDay(ms: Long, zone: ZoneId): Long =
+        Instant.ofEpochMilli(ms).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 }

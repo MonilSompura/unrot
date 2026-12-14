@@ -3,7 +3,10 @@ package app.unrot.data
 import android.content.Context
 import android.content.SharedPreferences
 import app.unrot.BuildConfig
+import app.unrot.block.BedtimeWindow
 import app.unrot.block.Budget
+import app.unrot.block.SessionPolicy
+import app.unrot.block.SettingChanges.Limit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -83,19 +86,20 @@ object Store {
                 .mapNotNull { (key, value) -> (value as? Int)?.let { key.removePrefix(LIMIT_PREFIX) to it } }
                 .toMap(),
         )
-        _breaks.value = BreakState(prefs.getLong("breakUntil", 0L), prefs.getString("lastBreakWeek", null))
-        LimitChanges.init(context)
+        // Saved in the phone's language by older versions ("٢٠٢٦-W٥٠"): read as "2026-W50".
+        _breaks.value = BreakState(prefs.getLong("breakUntil", 0L), prefs.getString("lastBreakWeek", null)?.let(Budget::asciiDigits))
+        LimitChanges.init(context, History.firstDay(prefs.all))
         Protection.init(context)
+        loadFriction() // before refreshToday(): a waiting bedtime change may land on it
         refreshToday()
-        loadFriction()
     }
 
     /** Re-reads today's counts. Also handles the switch to a new day at midnight. */
     @Synchronized
     fun refreshToday(): Today {
-        val day = TrustedTime.today()
-        LimitChanges.applyDue(day) // a loosened limit takes effect on the next (trusted) day
-        val date = day.toString()
+        val now = TrustedTime.now()
+        LimitChanges.applyDue(now) // a loosened limit takes effect on the next (trusted) day
+        val date = TrustedTime.dateOf(now).toString()
         val all = prefs.all
         return Today(date, intsWithPrefix(all, countPrefix(date)), intsWithPrefix(all, secondsPrefix(date)))
             .also { _today.value = it }
@@ -121,6 +125,10 @@ object Store {
     @Synchronized
     fun history(days: Int): List<DayUsage> = History.lastDays(prefs.all, TrustedTime.today(), days)
 
+    /** Goes up with each [resetToday], so the detector also forgets today's Reels sessions (kept in memory). */
+    @Volatile var resets = 0
+        private set
+
     /** A test tool: debug builds only, and never in Beast Mode. */
     @Synchronized
     fun resetToday() {
@@ -131,6 +139,7 @@ object Store {
         val editor = prefs.edit()
         prefs.all.keys.filter { k -> prefixes.any { k.startsWith(it) } }.forEach(editor::remove)
         editor.apply()
+        resets++
         refreshToday()
         refreshFrictionToday()
     }
@@ -175,9 +184,30 @@ object Store {
         refreshFrictionToday()
     }
 
+    /**
+     * Changes the pause, its question and the cue at once. A bedtime change goes through
+     * [LimitChanges] like a limit: a looser one waits until tomorrow, and in Beast Mode none is
+     * taken while bedtime is on (checked at the moment of the call).
+     */
     @Synchronized
     fun updateFriction(transform: (FrictionSettings) -> FrictionSettings) {
-        _friction.value = FrictionKeys.write(prefs, transform(_friction.value))
+        val before = _friction.value
+        val wanted = transform(before)
+        _friction.value = FrictionKeys.write(prefs, wanted.withBedtime(before.bedtime))
+        if (wanted.bedtime != before.bedtime) LimitChanges.request(Limit.Bedtime, wanted.bedtime.value)
+    }
+
+    /** Sets bedtime as [LimitChanges] decided: a change it allows now, or a waiting one whose time came. */
+    @Synchronized
+    internal fun setBedtime(bedtime: BedtimeWindow) {
+        _friction.value = FrictionKeys.write(prefs, _friction.value.withBedtime(bedtime))
+    }
+
+    /** In Beast Mode, bedtime can't change while it's on. Read now, on the trusted clock. */
+    @Synchronized
+    fun bedtimeLocked(): Boolean {
+        val f = _friction.value
+        return SessionPolicy.bedtimeLocked(_settings.value.beastMode, f.bedtimeEnabled, TrustedTime.localTime(), f.bedtimeStart, f.bedtimeEnd)
     }
 
     /** Records a new Reels/Shorts session ("open") in [pkg]; returns today's opens there. */

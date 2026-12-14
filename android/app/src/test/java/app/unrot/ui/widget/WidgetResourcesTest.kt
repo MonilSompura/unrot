@@ -1,6 +1,7 @@
 package app.unrot.ui.widget
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,7 +23,7 @@ class WidgetResourcesTest {
         assertTrue("not allowed in RemoteViews: ${tags - remoteViewsClasses}", remoteViewsClasses.containsAll(tags))
     }
 
-    @Test fun updatesEveryHalfHourSoANewDayShows() {
+    @Test fun updatesEveryHalfHourIfTheNewDayAlarmIsLate() {
         assertTrue(file("res/xml/widget_info.xml").contains("android:updatePeriodMillis=\"1800000\""))
     }
 
@@ -32,6 +33,15 @@ class WidgetResourcesTest {
         assertNotNull("widget receiver missing", receiver)
         assertTrue(receiver!!.contains("android.appwidget.action.APPWIDGET_UPDATE"))
         assertTrue(receiver.contains("android:resource=\"@xml/widget_info\""))
+    }
+
+    @Test fun otherAppsCantSendTheWidgetUpdates() {
+        // The new-day alarm targets the widget receiver by name: it must stay unexported.
+        val manifest = file("AndroidManifest.xml")
+        val receiver = Regex("""<receiver[^>]*android:name="\.ui\.widget\.UnrotWidget"[^>]*>""").find(manifest)?.value
+        assertNotNull(receiver)
+        assertTrue(receiver!!.contains("android:exported=\"false\""))
+        assertFalse("the alarm is inexact: no exact-alarm permission", manifest.contains("EXACT_ALARM"))
     }
 
     @Test fun darkModeOverridesEveryNeutralColor() {

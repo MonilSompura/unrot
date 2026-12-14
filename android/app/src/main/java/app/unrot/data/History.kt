@@ -51,6 +51,12 @@ object History {
         }
     }
 
+    /** The first day anything was counted (reels or seconds), or null if nothing ever was. */
+    fun firstDay(all: Map<String, *>): LocalDate? = all.mapNotNull { (key, value) ->
+        val parts = key.split('|', limit = 3)
+        if (value is Int && parts.size == 3 && (parts[0] == REELS || parts[0] == SECONDS)) parseDate(parts[1]) else null
+    }.minOrNull()
+
     private fun parseDate(text: String): LocalDate? = try {
         LocalDate.parse(text)
     } catch (e: DateTimeParseException) {
