@@ -23,6 +23,9 @@ data class SnapNode(
     val selected: Boolean = false,
     val scrollable: Boolean = false,
 ) {
+    /** Never prints on-screen text, so a log line can't leak it. */
+    override fun toString(): String = "SnapNode(id=$viewId, cls=$className, kids=${children.size})"
+
     /** This node and all its descendants, depth first. */
     fun walk(): Sequence<SnapNode> = sequence {
         yield(this@SnapNode)

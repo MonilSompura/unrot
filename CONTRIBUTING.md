@@ -11,10 +11,10 @@ You need JDK 17+ and the Android SDK (compileSdk 37.2). Opening `android/` in An
 works too. To try it on a phone, see the [README](README.md#build-and-run).
 
 ## Ground rules
-- **Privacy first.** Unrot has no internet permission and keeps only counts on the phone. Don't
+- **Privacy first.** Unrot has no internet permission and stores only counts and minutes. Don't
   add permissions, network calls or analytics without discussing it in an issue first.
-- **No personal data in the repo.** Screen dumps contain usernames and captions. Turn them into
-  text-free fixtures before committing: `python3 -I tools/anonymize_dumps.py OUT_DIR dump.json`.
+- **No personal data in the repo.** Debug dumps already replace every text with a code; a test
+  (`TokensTest`) fails if a committed fixture contains words.
 - **Evidence over taste.** Changes to counting or blocking should come with a unit test, ideally a
   replay of a real (anonymized) screen. New ideas are easier to accept with a study or a working
   example behind them ([research notes](docs/research.md)).

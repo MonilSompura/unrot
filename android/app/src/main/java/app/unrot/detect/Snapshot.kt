@@ -5,7 +5,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 
 /** Copies part of the live accessibility tree into plain [SnapNode]s, with depth and size limits. */
 object Snapshot {
-    fun of(node: AccessibilityNodeInfo, maxDepth: Int, maxNodes: Int): SnapNode {
+    fun of(node: AccessibilityNodeInfo, maxDepth: Int, maxNodes: Int, withText: Boolean = true): SnapNode {
         var remaining = maxNodes
         val rect = Rect()
 
@@ -24,8 +24,8 @@ object Snapshot {
             return SnapNode(
                 viewId = n.viewIdResourceName,
                 className = n.className?.toString(),
-                text = n.text?.toString(),
-                desc = n.contentDescription?.toString(),
+                text = if (withText) n.text?.toString() else null,
+                desc = if (withText) n.contentDescription?.toString() else null,
                 bounds = bounds,
                 visible = n.isVisibleToUser,
                 children = children,

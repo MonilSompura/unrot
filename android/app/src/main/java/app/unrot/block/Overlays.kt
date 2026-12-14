@@ -203,7 +203,7 @@ class Overlays(
                         startY = params.y
                         dragging = false
                         held = false
-                        handler.postDelayed(hold, android.view.ViewConfiguration.getLongPressTimeout().toLong())
+                        if (app.unrot.BuildConfig.DEBUG) handler.postDelayed(hold, android.view.ViewConfiguration.getLongPressTimeout().toLong())
                     }
                     android.view.MotionEvent.ACTION_MOVE -> {
                         val dx = e.rawX - downX

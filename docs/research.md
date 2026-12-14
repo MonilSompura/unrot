@@ -99,7 +99,7 @@ Common ways around blockers, with the best counter for each:
 | **Next** | Cover **Instagram Lite, Facebook Reels** once their view IDs are verified ([not covered yet](#5-not-covered-yet)) | Allcott (use moves to other apps); BrainPal | M |
 | ✅ **Done** | **Setup checklist** ("Make it stick"): grayscale, Instagram notifications off, keep Unrot running, phone out of the bedroom. Still to do: a bedtime cutoff | Olson (−57 min/day), Zimmermann & Sobolev, He (sleep) | S |
 | **Later** | **Friends and squads**, partner-held unlock code | NUGU (d=0.99); one sec and Clearspace partner features | L |
-| **Later** | Beast Mode guards: block Unrot's App-info and Accessibility pages, Device Admin against uninstalling | AppBlock, Freedom (Google Play rules apply) | M |
+| **Dropped** | Blocking Unrot's App-info or Accessibility pages, or Device Admin against uninstalling: Google Play forbids using Accessibility to stop people disabling or uninstalling an app. Unrot records and shows the off time instead | Play permissions policy | — |
 | **Later** | Browsers, PiP, remote parser updates (needs internet: a trade-off with "no internet") | AppBlock (PiP), Freedom (browsers) | L |
 
 **Keep:** blocking only the surface that ran out, with Messages always open. MyTime found people

@@ -42,7 +42,7 @@ leaves the rest of the app alone.
 | 🧠 **Brain score** | Starts at 100% each morning and drops a little with every reel. |
 | 🆘 **Emergency break** | 5 minutes, once a week, after a 10-second wait. |
 | 😈 **Beast Mode** | No breaks, and no changes once a limit is used. |
-| 🔒 **Private by design** | No account, no servers, **no internet permission**. Only counts are kept, on the phone. It never reads messages or what's in videos. |
+| 🔒 **Private by design** | No account, no servers, **no internet permission**. It reads the screen text of Instagram, YouTube and TikTok in memory to tell reels apart, and stores only counts and minutes. Nothing runs until you agree in the app. |
 
 ## How it works
 

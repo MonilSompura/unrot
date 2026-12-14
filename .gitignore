@@ -8,3 +8,7 @@ captures/
 .DS_Store
 *.apk
 *.aab
+
+# Raw screen dumps (contain on-screen text): never commit them
+com.*-[0-9]*.json
+**/dumps/raw/

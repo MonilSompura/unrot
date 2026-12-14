@@ -1,6 +1,7 @@
 package app.unrot.detect
 
 import android.accessibilityservice.AccessibilityService
+import app.unrot.BuildConfig
 import android.content.Intent
 import android.os.Handler
 import android.os.HandlerThread
@@ -120,6 +121,7 @@ class ReelDetectorService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (!::worker.isInitialized) return
+        if (!Store.consented.value) return // nothing is read before the user agrees in the app
         val pkg = event.packageName?.toString() ?: return
         if (pkg !in rules) return
         val type = event.eventType // copy now: the event object is recycled after this call
@@ -417,7 +419,11 @@ class ReelDetectorService : AccessibilityService() {
         val now = SystemClock.uptimeMillis()
         if (now - lastFallbackAt < FALLBACK_INTERVAL_MS) return FeedResult.Unknown
         lastFallbackAt = now
-        val found = parser.findFeed(Snapshot.of(root, ROOT_DEPTH, ROOT_NODES), w, h) ?: return FeedResult.NotFound
+        // Search by layout only (no text), then read just the feed it finds.
+        val shape = parser.findFeed(Snapshot.of(root, ROOT_DEPTH, ROOT_NODES, withText = false), w, h) ?: return FeedResult.NotFound
+        val found = shape.viewId?.let { id ->
+            root.findAccessibilityNodeInfosByViewId(id).map { Snapshot.of(it, FEED_DEPTH, FEED_NODES) }.firstOrNull { parser.isFeed(it, w, h) }
+        } ?: return FeedResult.NotFound
         found.viewId?.let {
             learnedIds[rule.pkg] = it
             confirmed.add(rule.pkg)
@@ -460,8 +466,9 @@ class ReelDetectorService : AccessibilityService() {
     }
 
     private fun dumpScreen() {
+        if (!BuildConfig.DEBUG) return // calibration tool: debug builds only
         val root = appRoot()
-        if (root == null) {
+        if (root == null || root.packageName?.toString() !in rules) {
             toast("Nothing to save")
             return
         }
@@ -471,7 +478,8 @@ class ReelDetectorService : AccessibilityService() {
             screenW = w,
             screenH = h,
             savedAt = Instant.now().toString(),
-            root = Snapshot.of(root, DUMP_DEPTH, DUMP_NODES),
+            // Texts become tokens before anything is written: a dump never holds words.
+            root = Tokens.scrub(Snapshot.of(root, DUMP_DEPTH, DUMP_NODES), Store.dumpSalt()),
         )
         val dir = File(filesDir, DUMPS_DIR).apply { mkdirs() }
         val file = File(dir, "${dump.pkg ?: "unknown"}-${System.currentTimeMillis()}.json")

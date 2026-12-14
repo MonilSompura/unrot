@@ -116,7 +116,9 @@ fun HomeScreen() {
         }
     }
 
-    if (showSetup) SetupSheet(context, onDismiss = { showSetup = false })
+    val consented by Store.consented.collectAsStateWithLifecycle()
+    // Switched on in Android Settings without agreeing here first: ask now (nothing is read until then).
+    if (showSetup || (detectorEnabled && !consented)) SetupSheet(context, onDismiss = { showSetup = false })
 }
 
 @Composable
@@ -308,7 +310,9 @@ private fun DeveloperSection(context: Context, settings: AppSettings, debug: Deb
     }
     AnimatedVisibility(open) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-            Text("Hold the floating counter to save a screen dump.", style = mono, color = c.inkSecondary)
+            if (BuildConfig.DEBUG) {
+                Text("Hold the floating counter to save a screen dump (texts are replaced by codes).", style = mono, color = c.inkSecondary)
+            }
             Text("Feed view id: ${debug.lastFeedId ?: "not found yet"}", style = mono, color = c.inkSecondary)
             if (debug.learnedIds.isNotEmpty()) {
                 Text("Learned ids: " + debug.learnedIds.values.joinToString(), style = mono, color = c.inkSecondary)
@@ -320,13 +324,13 @@ private fun DeveloperSection(context: Context, settings: AppSettings, debug: Deb
                 color = c.inkSecondary,
             )
             Text(debug.log.joinToString("\n").ifEmpty { "Log is empty" }, style = mono, color = c.inkSecondary)
-            dumps.take(10).forEach { file ->
+            if (BuildConfig.DEBUG) dumps.take(10).forEach { file ->
                 ListRow(file.name, onClick = { SystemActions.shareDump(context, file) }) {
                     Text("Share", style = MaterialTheme.typography.bodyMedium, color = c.ink)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Pill(
+                if (BuildConfig.DEBUG || dumps.isNotEmpty()) Pill(
                     "Delete dumps",
                     {
                         SystemActions.deleteDumps(context)
@@ -350,11 +354,9 @@ private fun DeveloperSection(context: Context, settings: AppSettings, debug: Deb
 @Composable
 private fun SetupSheet(context: Context, onDismiss: () -> Unit) {
     val c = Unrot.colors
+    val consented by Store.consented.collectAsStateWithLifecycle()
     val askNotifications = notificationsNeedAsking()
-    val continueToSettings = rememberAskNotificationsThen {
-        SystemActions.openAccessibilitySettings(context)
-        onDismiss()
-    }
+    val askThenClose = rememberAskNotificationsThen { onDismiss() }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -368,31 +370,47 @@ private fun SetupSheet(context: Context, onDismiss: () -> Unit) {
         ) {
             Text("Turn on reel counting", style = MaterialTheme.typography.headlineSmall)
             Text(
-                "Unrot uses Android's Accessibility feature to count the Reels and Shorts you scroll, " +
-                    "to time Instagram Home, Explore and TikTok, and to block each one when its limit is used.",
+                "Unrot uses Android's Accessibility feature. To count reels, time Instagram Home, Explore and " +
+                    "TikTok, and block each one when its limit is used, it reads the text and layout on screen " +
+                    "in Instagram, YouTube and TikTok: for example the creator, caption and like count of the " +
+                    "reel you're on, and which tab is open.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.inkSecondary,
             )
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Promise("Only looks at Instagram, YouTube and TikTok")
-                Promise("Keeps counts on this phone. No internet access.")
-                Promise("Never reads messages or saves what's in videos")
+                Promise("Reads only Instagram, YouTube and TikTok")
+                Promise("Compares what it reads in memory and keeps only counts and minutes")
+                Promise("Has no internet permission, so it can't send anything anywhere")
             }
-            Text(
-                "Next: Installed apps → Unrot reel counter → On → Allow. Android warns that the app gets " +
-                    "“full control”: that's the standard warning for every Accessibility app.",
-                style = MaterialTheme.typography.bodySmall,
-                color = c.inkSecondary,
-            )
-            if (askNotifications) {
+            if (!consented) {
                 Text(
-                    "Unrot first asks to send notifications, so it can tell you if it gets switched off.",
+                    "Next: Installed apps → Unrot reel counter → On → Allow. Android warns that the app gets " +
+                        "“full control”: that's the standard warning for every Accessibility app.",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.inkSecondary,
                 )
+                Pill("Agree and open Settings", {
+                    Store.giveConsent()
+                    SystemActions.openAccessibilitySettings(context)
+                    onDismiss()
+                })
+                Pill("Not now", onDismiss, primary = false)
+                Pill("Switch greyed out? Allow restricted settings", { SystemActions.openAppInfo(context) }, primary = false)
+            } else {
+                Text("You agreed. Unrot starts counting once its Accessibility switch is on.", style = MaterialTheme.typography.bodySmall, color = c.inkSecondary)
+                if (askNotifications) {
+                    Pill("Allow notifications", askThenClose, primary = false)
+                    Text(
+                        "So Unrot can tell you if it gets switched off.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.inkSecondary,
+                    )
+                }
+                Pill("Open Settings", {
+                    SystemActions.openAccessibilitySettings(context)
+                    onDismiss()
+                })
             }
-            Pill("Continue to Settings", continueToSettings)
-            Pill("Switch greyed out? Allow restricted settings", { SystemActions.openAppInfo(context) }, primary = false)
         }
     }
 }

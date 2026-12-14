@@ -55,6 +55,10 @@ object Store {
     private val _breaks = MutableStateFlow(BreakState())
     private val _debug = MutableStateFlow(DebugInfo())
 
+    private val _consented = MutableStateFlow(false)
+    /** The user agreed to the disclosure in the app. The service reads nothing before this. */
+    val consented: StateFlow<Boolean> = _consented.asStateFlow()
+
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
     val today: StateFlow<Today> = _today.asStateFlow()
     val breaks: StateFlow<BreakState> = _breaks.asStateFlow()
@@ -65,6 +69,7 @@ object Store {
         if (::prefs.isInitialized) return
         TrustedTime.init(context)
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        _consented.value = prefs.getBoolean("consentGiven", false)
         _settings.value = AppSettings(
             budget = prefs.getInt("budget", 30),
             blockEnabled = prefs.getBoolean("blockEnabled", true),
@@ -204,4 +209,17 @@ object Store {
         all.filterKeys { it.startsWith(prefix) }
             .mapNotNull { (key, value) -> (value as? Int)?.let { key.removePrefix(prefix) to it } }
             .toMap()
+
+    /** Records the user's agreement to the disclosure (and when). */
+    @Synchronized
+    fun giveConsent() {
+        prefs.edit().putBoolean("consentGiven", true).putLong("consentAt", System.currentTimeMillis()).apply()
+        _consented.value = true
+    }
+
+    /** A random per-install salt for tokenizing screen dumps (debug builds only). */
+    @Synchronized
+    fun dumpSalt(): String = prefs.getString("dumpSalt", null) ?: java.util.UUID.randomUUID().toString().also {
+        prefs.edit().putString("dumpSalt", it).apply()
+    }
 }
